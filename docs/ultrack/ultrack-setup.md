@@ -20,7 +20,9 @@ verification are complete.
     - [Important dependency versions](#important-dependency-versions)
     - [Setup troubleshooting](#setup-troubleshooting)
       - [Micromamba: Command not found i.e not available in the shell](#micromamba-command-not-found-ie-not-available-in-the-shell)
-      - [Missing Qt binding](#missing-qt-binding)
+      - [Conda Qt linking stalls](#conda-qt-linking-stalls)
+      - [Incomplete environment directory](#incomplete-environment-directory)
+      - [Napari rejects PyQt5](#napari-rejects-pyqt5)
   - [2. Testing a 2D Dataset](#2-testing-a-2d-dataset)
     - [Run history and troubleshooting](#run-history-and-troubleshooting)
     - [Final smoke-test record](#final-smoke-test-record)
@@ -39,6 +41,10 @@ the optional Gurobi solver on the DSI cluster.
 
 ### Environment
 
+The following table records the resolved environment used for the original
+cluster smoke test and completed experiments. It remains historical evidence;
+transitive package versions can differ when the environment is recreated.
+
 | Item | Value |
 | --- | --- |
 | Micromamba environment | `cell-tracking-ultrack` |
@@ -55,21 +61,49 @@ the optional Gurobi solver on the DSI cluster.
 | gurobipy | `13.0.3` |
 | Gurobi license | Academic WLS, non-commercial use |
 
+The current cluster recipes explicitly pin the direct GUI dependencies that
+changed after the original setup:
+
+| Direct requirement | Current recipe |
+| --- | --- |
+| Python | `3.12` |
+| Ultrack | `0.8.0` |
+| Napari | `0.10.0` |
+| Qt binding | `PyQt6>=6.7,<7` |
+
+The exact resolved versions must still be recorded with each new experiment.
+
 ### Installation
 
 The environment follows the
 [official Ultrack installation instructions](https://royerlab.github.io/ultrack/)
 and is defined in
-[`environments/ultrack.yaml`](../environments/ultrack.yaml). Create and
+[`environments/ultrack.yaml`](../../environments/ultrack.yaml). Create and
 activate it from the repository root with:
 
 ```bash
-micromamba create --file environments/ultrack.yaml
+micromamba create -y --file environments/ultrack.yaml
 micromamba activate cell-tracking-ultrack
+export QT_API=pyqt6
+python -m pip install -e . --no-deps
 ```
 
-The recipe pins the tested Python and Ultrack versions and includes PyQt 5,
-which is required for Ultrack's command-line interface in this environment.
+The original environments supported development work with PyQt5. The later
+annotation and manual-correction workflow adds Napari `0.10.0`, which requires
+Qt 6.7 or newer. The current recipes therefore pin Napari `0.10.0` and install
+PyQt6 through the YAML file's pip section so the same environments support both
+development and annotation.
+
+Installing the Qt binding through pip also avoids linking Conda's large
+`qt-main` package into the network-hosted home directory. That linking step
+repeatedly stalled during environment recovery on December 1, 2026.
+
+The same pip-based Qt strategy is used by
+[`ultrack-cellpose.yaml`](../../environments/ultrack-cellpose.yaml) and
+[`ultrack-stardist.yaml`](../../environments/ultrack-stardist.yaml). Scientific
+package versions remain explicitly pinned in their recipes. Qt supplies the
+CLI and viewer backend; changing its installation source does not change
+Ultrack's segmentation, linking, or optimization configuration.
 
 #### Configure Gurobi for cluster use
 
@@ -91,16 +125,20 @@ From a terminal on the local computer, copy the license into the private home
 directory on the cluster:
 
 ```bash
-scp ~/Downloads/gurobi.lic fe.ds:~/gurobi.lic
+scp ~/Downloads/gurobi.lic dsi-cluster:~/gurobi.lic
 ```
 
 Then connect to the cluster and restrict the file so that only its owner can
 read and modify it:
 
 ```bash
-ssh fe.ds
+ssh dsi-cluster
 chmod 600 ~/gurobi.lic
 ```
+
+Here, `dsi-cluster` is a local SSH alias whose `HostName`, `User`, and
+`IdentityFile` fields point to the current DSI login host. Use the equivalent
+explicit SSH destination if that alias is not configured.
 
 The home directory is shared across the DSI cluster nodes, so the license file
 does not need to be copied separately for each new compute node. WLS requires
@@ -204,8 +242,8 @@ python -c "
 from importlib.metadata import version
 
 packages = [
-    'ultrack', 'numpy', 'pandas', 'torch', 'zarr',
-    'scikit-image', 'qtpy', 'PyQt5', 'gurobipy',
+    'ultrack', 'napari', 'numpy', 'pandas', 'torch', 'zarr',
+    'scikit-image', 'qtpy', 'PyQt6', 'gurobipy',
 ]
 
 for package in packages:
@@ -263,41 +301,94 @@ micromamba --version
 srun -p general --time=02:00:00 --mem=16G --pty /bin/bash
 ```
 
-4. On the compute node re-create or activate the environment
+4. On the compute node, recreate and activate the environment from the
+   committed recipe:
 
 ```bash
-#activating
 source ~/.bashrc
+cd ~/clinic-2026-cell-tracking
+micromamba create -y --file environments/ultrack.yaml
 micromamba activate cell-tracking-ultrack
+export QT_API=pyqt6
+python -m pip install -e . --no-deps
 
-#if not created
-micromamba create -y -n cell-tracking-ultrack python=3.12 pip
-micromamba activate cell-tracking-ultrack
-
-#verify that it works
 which python
 python --version
 micromamba env list
 ```
 
-#### Missing Qt binding
+#### Conda Qt linking stalls
 
 **Observed error:**
 
 ```text
-qtpy.QtBindingsNotFoundError: No Qt bindings could be found
+Linking qt-main-5.15.15-...
 ```
 
-Cause: the pip installation included `qtpy`, which provides a common interface
-to Qt, but did not provide a concrete Qt implementation.
+The old recipes installed PyQt5 through Conda. On the cluster's network-hosted
+home filesystem, Micromamba repeatedly remained at the `qt-main` linking stage
+for more than 40 minutes, including after a clean retry with cached packages.
 
 **Resolution:**
 
+Use the current committed YAML files. They create a small Micromamba base and
+install PyQt6 through pip, avoiding Conda's `qt-main` link transaction:
+
 ```bash
-micromamba install -y -c conda-forge "pyqt>=5.15.9,<6"
+micromamba create -y --file environments/ultrack.yaml
 ```
 
-After installing PyQt 5, `ultrack --help` succeeded.
+Environment creation and package installation must run on a compute node, not
+the `fe` login node. Pip still downloads and installs substantial Ultrack
+dependencies, so completion is not instantaneous, but it provides visible
+progress instead of stalling during Conda Qt linking.
+
+#### Incomplete environment directory
+
+Interrupting Micromamba during package linking can leave a directory that is
+not registered as a valid Conda environment. A later create attempt then
+reports:
+
+```text
+Non-conda folder exists at prefix - aborting.
+```
+
+Move the incomplete directory aside before retrying. This preserves it until
+the replacement environment has been verified:
+
+```bash
+mv ~/micromamba/envs/cell-tracking-ultrack \
+   ~/micromamba/envs/cell-tracking-ultrack-incomplete
+micromamba create -y --file environments/ultrack.yaml
+```
+
+#### Napari rejects PyQt5
+
+**Observed error:**
+
+```text
+ImportError: napari requires Qt >= 6.7.0, but PyQt5 with Qt 5.15 was imported.
+```
+
+The original development-only environments used PyQt5. Adding Napari for the
+annotation and manual-correction workflow introduced a Qt 6.7-or-newer
+requirement. The current YAML files therefore pin Napari to `0.10.0` and
+install PyQt6 so this workflow can be reproduced after it is merged into
+`main`. After activation, select the binding explicitly:
+
+```bash
+export QT_API=pyqt6
+ultrack --help
+```
+
+For an environment created with the superseded recipe, remove the PyQt5
+packages and install the current binding:
+
+```bash
+python -m pip uninstall -y PyQt5 PyQt5-Qt5 PyQt5-sip
+python -m pip install "PyQt6>=6.7,<7"
+export QT_API=pyqt6
+```
 
 ## 2. Testing a 2D Dataset
 
@@ -435,8 +526,10 @@ From the repository root on the cluster:
 
    ```bash
    source ~/.bashrc
-   micromamba create --file environments/ultrack.yaml
+   micromamba create -y --file environments/ultrack.yaml
    micromamba activate cell-tracking-ultrack
+   export QT_API=pyqt6
+   python -m pip install -e . --no-deps
    ```
 
    If using Gurobi, run both verification commands from the setup section and
