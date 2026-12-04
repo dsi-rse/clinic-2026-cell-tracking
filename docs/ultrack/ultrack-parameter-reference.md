@@ -373,10 +373,9 @@ small-object removal, but before the distance transform. It changes the shape
 used to calculate distances and seeds; it does not alter the raw fluorescence
 image or rerun small-object removal afterward.
 
-The effective switch is `--watershed-fill-holes`. The benchmark parser also
-contains an unused `--fill-hole` argument whose value is never passed to the
-segmentation function; changing that argument does not enable or disable hole
-filling in the current workflow.
+The only exposed switch is `--watershed-fill-holes`. It is opt-in: without the
+flag, the runner passes `fill_holes=False`; with the flag, it passes
+`fill_holes=True`.
 
 #### Fixed algorithm settings
 

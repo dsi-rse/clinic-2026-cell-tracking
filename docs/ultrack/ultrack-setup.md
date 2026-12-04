@@ -88,12 +88,15 @@ export QT_API=pyqt6
 python -m pip install -e . --no-deps
 ```
 
-The cluster recipes use Micromamba for Python and pip, then install Ultrack,
-Napari, and PyQt6 through the YAML file's pip section. This avoids linking
-Conda's large `qt-main` package into the network-hosted home directory. That
-linking step repeatedly stalled during environment recovery on December 1,
-2026. Napari `0.10.0` also requires Qt 6.7 or newer, so the old PyQt5 recipe is
-no longer compatible with the currently resolved Napari release.
+The original environments supported development work with PyQt5. The later
+annotation and manual-correction workflow adds Napari `0.10.0`, which requires
+Qt 6.7 or newer. The current recipes therefore pin Napari `0.10.0` and install
+PyQt6 through the YAML file's pip section so the same environments support both
+development and annotation.
+
+Installing the Qt binding through pip also avoids linking Conda's large
+`qt-main` package into the network-hosted home directory. That linking step
+repeatedly stalled during environment recovery on December 1, 2026.
 
 The same pip-based Qt strategy is used by
 [`ultrack-cellpose.yaml`](../../environments/ultrack-cellpose.yaml) and
@@ -367,9 +370,11 @@ micromamba create -y --file environments/ultrack.yaml
 ImportError: napari requires Qt >= 6.7.0, but PyQt5 with Qt 5.15 was imported.
 ```
 
-Napari `0.10.0` requires a newer Qt runtime than the PyQt5 binding used by the
-original cluster environment. The current YAML files install PyQt6 and pin
-Napari to `0.10.0`. After activation, select the binding explicitly:
+The original development-only environments used PyQt5. Adding Napari for the
+annotation and manual-correction workflow introduced a Qt 6.7-or-newer
+requirement. The current YAML files therefore pin Napari to `0.10.0` and
+install PyQt6 so this workflow can be reproduced after it is merged into
+`main`. After activation, select the binding explicitly:
 
 ```bash
 export QT_API=pyqt6
