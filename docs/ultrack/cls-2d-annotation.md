@@ -14,14 +14,14 @@ truth.
 
 | Item | Current state |
 | --- | --- |
-| Corrected segmentation | 1,619 frame-level nucleus instances |
-| Tracking coverage | 1,583/1,619 instances assigned (97.78%) |
-| Unresolved tracking | 36 instances have ID `0` |
-| Working track IDs | 192 nonzero IDs before CTC span splitting |
+| Corrected segmentation | 1,603 frame-level nucleus instances |
+| Tracking coverage | 1,603/1,603 instances assigned (100%) |
+| Unresolved tracking | None in the final reviewed subset |
+| Working track IDs | 196 nonzero IDs before CTC span splitting |
 | Tracking seed | Ultrack with `max_distance=50` |
 | Comparison run | Fresh Ultrack run with `max_distance=40` |
-| Division lineage | Four confirmed events recorded separately; comparison GT parent IDs are `0` |
-| Evaluation | Provisional CTC metrics available; final evaluation pending mentor review |
+| Division lineage | Six confirmed events included in the final CTC ground truth |
+| Evaluation | Final baseline export passed CTC validation |
 
 Do not evaluate the `max_distance=50` seed as an independent result because it
 initialized many reference identities. The `max_distance=40` run is the current
@@ -33,16 +33,17 @@ comparison result.
 | --- | ---: |
 | Frames | 20 |
 | Image size | `1024 × 1024` |
-| Segmentation instances | 1,619 |
-| Mean segmentation instances per frame | 80.95 |
-| Per-frame segmentation range | 72–92 |
-| Tracked instances | 1,583 |
-| Unassigned instances | 36 |
-| Tracking coverage | 97.78% |
-| Working track IDs | 192 |
-| CTC-valid exported tracks | 194 |
+| Segmentation instances | 1,603 |
+| Mean segmentation instances per frame | 80.15 |
+| Per-frame segmentation range | 73–90 |
+| Tracked instances | 1,603 |
+| Unassigned instances | 0 |
+| Tracking coverage | 100% |
+| Working track IDs | 196 |
+| CTC-valid exported tracks | 198 |
 | Temporally disconnected spans split during export | 2 |
-| Manually confirmed divisions | 4 |
+| Manually confirmed divisions | 6 |
+| Intentionally excluded objects | 20 |
 
 Confirmed division decisions are stored in
 `external/annotations/cls-loose-colony/manual_lineage_review.csv`:
@@ -53,10 +54,17 @@ Confirmed division decisions are stored in
 | 61 | 7 | 195, 196 | 8 |
 | 58 | 9 | 158, 160 | 10 |
 | 197 | 11 | 198, 199 | 12 |
+| 100 | 16 | 201, 202 | 17 |
+| 78 | 18 | 203, 204 | 19 |
 
 Manual continuation, identity-remapping, and rejected seed-lineage decisions
 are stored in
 `external/annotations/cls-loose-colony/manual_tracking_corrections.csv`.
+
+The 20 intentionally omitted tiny, ambiguous, or partial-border objects are
+recorded in
+`external/annotations/cls-loose-colony/manual_segmentation_exclusions.csv`.
+They are not present in the final segmentation or tracking masks.
 
 ## Dataset and subset
 
@@ -318,7 +326,7 @@ python scripts/annotation/export_provisional_ctc.py \
   --segmentation-dir external/annotations/cls-loose-colony/labels-working \
   --tracking-dir external/annotations/cls-loose-colony/tracking-draft-mutual-best \
   --result-dir external/runs/cls-frames0-19-ultrack-maxdist40-current/CLS_RES \
-  --output-root external/ctc/cls-loose-colony-current-maxdist40 \
+  --output-root external/ctc/cls-loose-colony-final-maxdist40 \
   --sequence 01 \
   --frames 20
 ```
@@ -326,7 +334,7 @@ python scripts/annotation/export_provisional_ctc.py \
 The exporter creates:
 
 ```text
-external/ctc/cls-loose-colony-current-maxdist40/
+external/ctc/cls-loose-colony-final-maxdist40/
   01_GT/
     SEG/man_seg000.tif ... man_seg019.tif
     TRA/man_track000.tif ... man_track019.tif
@@ -338,39 +346,47 @@ external/ctc/cls-loose-colony-current-maxdist40/
 ```
 
 It splits temporally disconnected reference IDs into valid CTC spans and
-records every change in `provisional_ctc_export.json`. The current comparison
-export is intentionally lineage-neutral: all parent IDs remain `0` so that the
-scores are directly comparable with the earlier provisional evaluation.
-Confirmed divisions remain recorded in `manual_lineage_review.csv` for the
-mentor-reviewed lineage-aware export.
+records every change in `provisional_ctc_export.json`. The exporter initially
+writes parent IDs as `0`. For the final package, the six relationships in
+`manual_lineage_review.csv` were inserted into `01_GT/TRA/man_track.txt`. The
+final manifest records this lineage-aware post-processing step.
 
 Run CTC evaluation:
 
 ```bash
 python scripts/ultrack/evaluate_ctc_result.py \
-  --ground-truth-dir external/ctc/cls-loose-colony-current-maxdist40/01_GT \
-  --result-dir external/ctc/cls-loose-colony-current-maxdist40/01_RES \
-  --output-dir external/ctc/cls-loose-colony-current-maxdist40/evaluation \
-  --dataset CLS-loose-colony-frames0-19-current \
+  --ground-truth-dir external/ctc/cls-loose-colony-final-maxdist40/01_GT \
+  --result-dir external/ctc/cls-loose-colony-final-maxdist40/01_RES \
+  --output-dir external/ctc/cls-loose-colony-final-maxdist40/evaluation \
+  --dataset CLS-loose-colony-frames0-19-final \
   --method cellpose-ultrack-maxdist40 \
   --num-workers 1
 ```
 
-The exported result passed CTC format validation. Current provisional scores:
+The final ground truth contains 1,603 fully tracked instances, 198 exported
+CTC tracks, and six divisions. The unchanged `max_distance=40` result contains
+207 predicted tracks. The result passed CTC format validation against the
+updated ground truth.
 
 | CTC metric | Score |
 | --- | ---: |
-| DET | 0.933481 |
-| SEG | 0.908584 |
-| TRA | 0.925754 |
-| OP_CSB | 0.921032 |
-| OP_CTB | 0.917169 |
+| Valid | 1 |
+| DET | 0.924142 |
+| SEG | 0.916406 |
+| TRA | 0.914957 |
+| LNK | 0.845683 |
+| IDF1 | 0.831244 |
+| CT | 0.395062 |
+| OP_CSB | 0.920274 |
+| OP_CTB | 0.915682 |
+| AOGM | 1544.0 |
+| Missed nuclei (`FN`) | 111 |
+| Missing links (`EA`) | 182 |
 
-These are not final scores. The 36 unassigned tracking instances are absent
-from `TRA`, and confirmed division parents are still exported as `0` for this
-lineage-neutral comparison. Either limitation can move the final metrics up or
-down. The assisted reference may also share errors with the automated
-workflow.
+These metrics measure the fixed Cellpose-Ultrack result against the final
+reference; they do not measure the quality of the ground truth itself. The
+reference remains assisted by Cellpose and the `max_distance=50` seed, so
+shared errors with the automated workflow remain a possible limitation.
 
 `scripts/ultrack/evaluate_reviewed_subset.py` provides optional diagnostics
 that explicitly ignore unassigned objects. Its precision, recall, IoU, and
@@ -388,8 +404,9 @@ external/annotations/cls-loose-colony/tracking-draft-mutual-best/ # corrected TR
 external/annotations/cls-loose-colony/annotation_checkpoint.json
 external/annotations/cls-loose-colony/manual_lineage_review.csv
 external/annotations/cls-loose-colony/manual_tracking_corrections.csv
+external/annotations/cls-loose-colony/manual_segmentation_exclusions.csv
 external/runs/cls-frames0-19-ultrack-maxdist40-current/      # comparison run
-external/ctc/cls-loose-colony-current-maxdist40/            # CTC export and scores
+external/ctc/cls-loose-colony-final-maxdist40/              # final GT, result, records, and scores
 ```
 
 Preserve the automated seed separately from all manual corrections. Do not
@@ -401,18 +418,15 @@ Completed:
 
 - fixed 20-frame crop;
 - Cellpose `-0.5` segmentation initialization;
-- manual correction of clear segmentation and identity errors;
-- four confirmed division events recorded separately;
-- 1,583 of 1,619 instances assigned to tracks;
+- manual correction of segmentation and identity errors;
+- six confirmed division events included in the CTC lineage;
+- 20 out-of-scope objects excluded with an audit record;
+- all 1,603 retained instances assigned to tracks;
 - fresh `max_distance=40` comparison run; and
-- provisional CTC export and evaluation.
+- final lineage-aware CTC export and evaluation.
 
-Outstanding before final ground truth:
+Remaining project-level follow-up:
 
-- review the 36 unassigned instances with the mentor;
-- review the four confirmed divisions and any remaining division candidates;
-- resolve remaining temporal track gaps;
-- review track starts, ends, appearances, and disappearances;
-- obtain a second-person review of divisions and a sample of masks;
-- generate a lineage-aware `01_GT` after mentor review; and
-- rerun CTC evaluation and replace the provisional scores.
+- transfer the final package to the team-approved cluster or shared location;
+- obtain a final second-person spot check if requested; and
+- evaluate additional parameter configurations against this fixed ground truth.
