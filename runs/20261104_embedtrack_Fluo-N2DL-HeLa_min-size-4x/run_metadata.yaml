@@ -25,3 +25,4 @@ evaluation_command: conda activate cell-tracking-ctc-evaluation (environments/ct
 notes: 'Parameter study: minimum object size x4 (about 410 px instead of 102 px); everything else at the
   default. Scored on training sequence 02 (seen by the model) with the Python scorer. See scores.md for
   the comparison with the default run. Raw output is not in git; to be moved to the shared project directory.'
+reproducibility: Not reproducible from the repository. The code that implemented RUN_ARGS, --min-mask-scale and --min-cluster-points was never committed and was lost with the old home directory after the cluster outage; see scores.md.

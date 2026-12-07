@@ -27,3 +27,7 @@ same Python scorer.
         --num-workers 4
 
 Baseline: the default run is the sequence 02 row of `runs/20261020_embedtrack_Fluo-N2DL-HeLa_pretrained-kit-loe-ge/scores.md` (job 2216251), scored with the same Python scorer. OP_CTB = (SEG + TRA) / 2 = (0.897748 + 0.987955) / 2 = 0.942852.
+
+## Reproducibility note
+
+This run was launched from a clone of the repository in my home directory, with uncommitted changes that added `RUN_ARGS` to `jobs/embedtrack_run_pretrained.sh` and the `--min-mask-scale` / `--min-cluster-points` options to `scripts/embedtrack/run_pretrained.py`. That clone, including those changes and the raw outputs, was lost when old home directories became unavailable after the cluster outage (November 2026). The scores above are as recorded at the time, but this run cannot be reproduced from the committed code.
