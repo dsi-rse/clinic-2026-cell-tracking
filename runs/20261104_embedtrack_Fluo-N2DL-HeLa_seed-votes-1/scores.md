@@ -25,3 +25,5 @@ same Python scorer.
         --dataset Fluo-N2DL-HeLa \
         --method embedtrack-mcp1 \
         --num-workers 4
+
+Baseline: the default run is the sequence 02 row of `runs/20261020_embedtrack_Fluo-N2DL-HeLa_pretrained-kit-loe-ge/scores.md` (job 2216251), scored with the same Python scorer. OP_CTB = (SEG + TRA) / 2 = (0.897748 + 0.987955) / 2 = 0.942852.
