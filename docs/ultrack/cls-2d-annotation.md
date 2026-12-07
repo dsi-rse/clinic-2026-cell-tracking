@@ -392,7 +392,127 @@ shared errors with the automated workflow remain a possible limitation.
 that explicitly ignore unassigned objects. Its precision, recall, IoU, and
 identity outputs are **not CTC metrics** and should not replace the table above.
 
-## 7. Outputs to preserve
+## 7. Parameter sweep
+
+The parameter sweep tested four Ultrack settings against the same final ground
+truth. Cellpose was not rerun for each experiment: every run reused the same
+20 precomputed instance-label images. This isolates changes in Ultrack rather
+than mixing segmentation-model and tracking changes.
+
+### Parameters tested
+
+- **`power`** controls the exponent applied to link scores before optimization.
+  A larger value suppresses moderate or weak links more strongly, while a
+  smaller value retains more of their original weight.
+- **`disappear_weight`** controls the penalty for ending a track. A more
+  negative value makes Ultrack more reluctant to let a nucleus disappear,
+  which can preserve continuity but can also encourage incorrect links.
+- **`max_distance`** is the maximum centroid distance allowed when Ultrack
+  creates candidate links between consecutive frames. Larger values can
+  accommodate faster motion but introduce more possible incorrect links.
+- **`min_area`** is the smallest Ultrack segmentation candidate retained as a
+  possible nucleus. Lower values retain more small objects; higher values
+  remove more small candidates and may also remove genuine nuclei.
+
+### Experiment design and runs
+
+This was a one-factor-at-a-time sweep. The baseline used `power=4`,
+`disappear_weight=-0.001`, `max_distance=40`, and `min_area=100`. Each sweep
+run changed only one value while keeping the other three at the baseline.
+
+| Run | `power` | `disappear_weight` | `max_distance` | `min_area` | Archive member |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline | 4 | -0.001 | 40 | 100 | `external/runs/cls-frames0-19-ultrack-maxdist40-current/` |
+| `power-2` | 2 | -0.001 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/power-2/` |
+| `power-6-rerun` | 6 | -0.001 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/power-6-rerun/` |
+| `disappear-m0p0001` | 4 | -0.0001 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/disappear-m0p0001/` |
+| `disappear-m0p01` | 4 | -0.01 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/disappear-m0p01/` |
+| `max-distance-60` | 4 | -0.001 | 60 | 100 | `external/runs/cls-frames0-19-parameter-sweep/max-distance-60/` |
+| `max-distance-80` | 4 | -0.001 | 80 | 100 | `external/runs/cls-frames0-19-parameter-sweep/max-distance-80/` |
+| `min-area-50` | 4 | -0.001 | 40 | 50 | `external/runs/cls-frames0-19-parameter-sweep/min-area-50/` |
+| `min-area-200` | 4 | -0.001 | 40 | 200 | `external/runs/cls-frames0-19-parameter-sweep/min-area-200/` |
+
+The completed sweep runs are currently stored locally under:
+
+```text
+external/runs/cls-frames0-19-parameter-sweep/
+```
+
+The earlier `power-6/` directory is an interrupted partial run and is not part
+of the results. The valid completed experiment is `power-6-rerun/`.
+
+The baseline and eight completed sweep runs were packaged together and
+uploaded to:
+
+```text
+<APPROVED_SHARED_CLUSTER_ROOT>/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207.tar.gz
+```
+
+The archive checksum was verified successfully on the cluster on December 7,
+2026. Its SHA-256 is:
+
+```text
+ebdba6bd6e0c0a5cf626515455d8e7a37ef824b19382f019ab7a3566c6f96e58
+```
+
+The archive was extracted on the cluster, and all nine `run_report.json`
+files were verified. Use this directory as the primary location for browsing
+the completed runs:
+
+```text
+<APPROVED_SHARED_CLUSTER_ROOT>/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207/
+```
+
+The extracted directory contains the baseline in
+`cls-frames0-19-ultrack-maxdist40-current/` and the eight alternatives in
+`cls-frames0-19-parameter-sweep/`. Keep the archive and checksum alongside the
+extracted directory as the immutable transfer copy.
+
+### Results
+
+All nine results, including the baseline, passed CTC format validation. Higher
+DET, SEG, TRA, and OP_CTB scores are better; lower AOGM and error counts are
+better.
+
+| Configuration | Tracks | DET | SEG | TRA | AOGM | FN | EA | OP_CTB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Baseline (`max_distance=40`) | 207 | 0.924142 | 0.916406 | 0.914957 | 1544.0 | 111 | 182 | 0.915682 |
+| `power=2` | 253 | 0.934997 | 0.929361 | 0.923825 | 1383.0 | 97 | 168 | 0.926593 |
+| `power=6` | 173 | 0.895384 | 0.888442 | 0.887665 | 2039.5 | 158 | 209 | 0.888054 |
+| `disappear_weight=-0.0001` | 215 | 0.929632 | 0.921746 | 0.919721 | 1457.5 | 102 | 181 | 0.920734 |
+| `disappear_weight=-0.01` | 178 | 0.904679 | 0.897154 | 0.897028 | 1869.5 | 142 | 197 | 0.897091 |
+| **`max_distance=60`** | **176** | **0.940487** | **0.932624** | **0.933161** | **1213.5** | **85** | **123** | **0.932892** |
+| `max_distance=80` | 169 | 0.940175 | 0.932000 | 0.932004 | 1234.5 | 85 | 127 | 0.932002 |
+| `min_area=50` | 205 | 0.923082 | 0.915120 | 0.914048 | 1560.5 | 112 | 183 | 0.914584 |
+| `min_area=200` | 206 | 0.924080 | 0.916124 | 0.915012 | 1543.0 | 111 | 182 | 0.915568 |
+
+`max_distance=60` produced the strongest overall result. Relative to the
+baseline:
+
+- Increased OP_CTB from 0.915682 to 0.932892.
+- Increased TRA from 0.914957 to 0.933161.
+- Reduced AOGM from 1544.0 to 1213.5 and missed nuclei from 111 to 85.
+- Reduced missing links from 182 to 123.
+
+### Recommendation
+
+For this annotated CLS loose-colony region, use the following configuration as
+the current recommendation:
+
+```text
+power = 4
+disappear_weight = -0.001
+max_distance = 60
+min_area = 100
+```
+
+`max_distance=80` was a close second but did not improve any primary CTC score
+over `max_distance=60`. The recommendation is specific to this 20-frame,
+1024-by-1024 region. Because the sweep varied one parameter at a time, it does
+not test interactions between parameters and should be checked on the other
+team regions before selecting a dataset-wide configuration.
+
+## 8. Outputs to preserve
 
 ### Cluster upload package
 
@@ -469,6 +589,8 @@ external/annotations/cls-loose-colony/manual_lineage_review.csv
 external/annotations/cls-loose-colony/manual_tracking_corrections.csv
 external/annotations/cls-loose-colony/manual_segmentation_exclusions.csv
 external/runs/cls-frames0-19-ultrack-maxdist40-current/      # comparison run
+external/runs/cls-frames0-19-parameter-sweep/                # completed OFAT sweep
+external/runs/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207.tar.gz
 external/ctc/cls-loose-colony-final-maxdist40/              # final GT, result, records, and scores
 external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
 ```
@@ -476,7 +598,7 @@ external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_202
 Preserve the automated seed separately from all manual corrections. Do not
 rerun initialization commands over a working annotation.
 
-## 8. Completion checklist
+## 9. Completion checklist
 
 Completed:
 
@@ -487,7 +609,10 @@ Completed:
 - 20 out-of-scope objects excluded with an audit record;
 - all 1,603 retained instances assigned to tracks;
 - fresh `max_distance=40` comparison run; and
-- final lineage-aware CTC export and evaluation; and
+- final lineage-aware CTC export and evaluation;
+- completed Ultrack parameter sweep; and
+- parameter-sweep archive and checksum uploaded and verified on the cluster;
+  and
 - final ground-truth archive and checksum uploaded to the approved cluster
   directory.
 
@@ -495,4 +620,4 @@ Remaining project-level follow-up:
 
 - verify the uploaded archive checksum on the cluster;
 - obtain a final second-person spot check if requested; and
-- evaluate additional parameter configurations against this fixed ground truth.
+- compare the region-level recommendation with the other team regions.
