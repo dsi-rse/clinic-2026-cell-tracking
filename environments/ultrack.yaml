@@ -6,6 +6,7 @@ channels:
 dependencies:
   - python=3.12
   - pip
-  - "pyqt>=5.15.9,<6"
   - pip:
       - ultrack==0.8.0
+      - napari==0.10.0
+      - "PyQt6>=6.7,<7"

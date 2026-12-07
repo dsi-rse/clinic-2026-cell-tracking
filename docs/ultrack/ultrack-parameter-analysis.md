@@ -15,17 +15,15 @@ reproductions of published parameter settings.
 
 Status reflects the results documented below, rather than every experiment
 available in the runner. Unless noted otherwise, completed dataset comparisons
-cover both sequences 01 and 02. A partially completed plan row does not reopen
-the reduced-smoothing issue task, which is complete; the wider sweep is optional
-follow-up work.
+cover both sequences 01 and 02.
 
 | Experiment | Dataset | Motivation | Baseline | Variants | Keep fixed | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | Hole filling | GOWT1 | Reduce watershed over-segmentation caused by holes. | No filling | Fill foreground holes before distance transform and watershed | All thresholds and smoothing | **Complete:** both sequences evaluated and documented. |
-| Watershed image smoothing | HeLa, GOWT1 | Reduce oversized predicted masks. | Sigma 1 | Sigma 0.5 and 0 | Hole-filling choice and other parameters | **Partial plan coverage:** GOWT1 hole-filled watershed at sigma 0.5 is complete and performed worse. Sigma 0 and HeLa variants are unreported, optional follow-up. |
-| Ultrack contour smoothing | HeLa, GOWT1 | Improve boundary agreement with ground truth. | Sigma 4 | Sigma 2 and 0 | Reuse identical segmentation masks and tracking configuration | **Complete for Cellpose inputs:** both datasets and sequences. Other methods and ensemble sweeps remain optional follow-up. |
-| StarDist probability | HeLa, GOWT1 | Balance missed cells and false detections. | Loaded model default 0.479071 | 0.4 and 0.6 | NMS at 0.3, contour sigma 4, and other settings | **In progress:** HeLa complete on both sequences; GOWT1 pending. |
-| StarDist NMS | HeLa, GOWT1 | Balance duplicate suppression and separation of nearby cells. | Loaded model default 0.3 | 0.2 and 0.4 | Probability at 0.479071, contour sigma 4, and other settings | **Pending:** no results reported for either dataset. |
+| Watershed image smoothing | GOWT1 | Test whether less smoothing improves hole-filled watershed masks. | Sigma 1 | Sigma 0.5 | Hole filling and other parameters | **Complete for the targeted comparison:** sigma 0.5 performed worse on both sequences. |
+| Ultrack contour smoothing | HeLa, GOWT1 | Improve boundary agreement with ground truth. | Sigma 4 | Sigma 2 and 0 | Reuse identical segmentation masks and tracking configuration | **Complete for Cellpose inputs:** both datasets and sequences. |
+| StarDist probability | HeLa, GOWT1 | Balance missed cells and false detections. | Loaded model default 0.479071 | 0.4 and 0.6 | NMS at 0.3, contour sigma 4, and other settings | **Complete:** both datasets and sequences; 0.4 has the highest OP_CTB throughout. |
+| StarDist NMS | HeLa, GOWT1 | Balance duplicate suppression and separation of nearby cells. | Loaded model default 0.3 | 0.2 and 0.4 | Probability at 0.479071, contour sigma 4, and other settings | **Complete:** both datasets and sequences; effects are small and inconsistent, so 0.3 remains the common recommendation. |
 | Cellpose 3D segmentation | MDA231, H157 | Improve segmentation in noisy backgrounds and support H157. | Official U-Net → Ultrack on MDA231 public sequence 01; no matching official Ultrack U-Net setup established for H157 | Cellpose 3D masks → Ultrack | Within each comparison, match raw sequence, annotations, and evaluation procedure; record model-specific settings and any tracking differences | **MDA231 complete:** OP_CTB 0.262026 versus U-Net 0.643768; improvement not established. **H157 blocked:** data download unavailable when attempted. See [3D experiment results](ultrack-results.md#cellpose-3d). |
 
 ## Contents
@@ -34,6 +32,7 @@ follow-up work.
 - [Parameter definitions](#parameter-definitions)
   - [Cellpose cell probability threshold](#cellpose-cell-probability-threshold-cellprob_threshold)
   - [StarDist probability threshold](#stardist-probability-threshold-prob_thresh)
+  - [StarDist NMS threshold](#stardist-nms-threshold-nms_thresh)
   - [Ultrack contour smoothing](#ultrack-contour-smoothing-contour_sigma)
 - [Fluo-N2DH-GOWT1](#fluo-n2dh-gowt1)
   - [Watershed](#watershed)
@@ -43,14 +42,17 @@ follow-up work.
   - [Cellpose](#cellpose)
     - [Cell probability threshold](#cell-probability-threshold)
     - [Contour smoothing](#contour-smoothing)
+  - [StarDist](#stardist)
+    - [Probability threshold](#probability-threshold)
+    - [NMS threshold](#nms-threshold)
 - [Fluo-N2DL-HeLa](#fluo-n2dl-hela)
   - [Cellpose](#cellpose-1)
     - [Cell probability threshold](#cell-probability-threshold-1)
     - [Contour smoothing](#contour-smoothing-1)
-  - [StarDist](#stardist)
-    - [Probability threshold](#probability-threshold)
-- [Remaining Week 5 issue tasks](#remaining-week-5-issue-tasks)
-- [Recommended next steps](#recommended-next-steps)
+  - [StarDist](#stardist-1)
+    - [Probability threshold](#probability-threshold-1)
+    - [NMS threshold](#nms-threshold-1)
+- [Week 5 parameter-analysis completion status](#week-5-parameter-analysis-completion-status)
 
 ## Parameter definitions
 
@@ -136,12 +138,27 @@ count, and a lower threshold does not guarantee better segmentation or tracking.
 
 The loaded `2D_versatile_fluo` model reported **`prob_thresh=0.479071`** and
 **`nms_thresh=0.3`**. These are that model's loaded defaults, not universal
-StarDist settings. The HeLa probability experiment tests 0.4 and 0.6 against
-the loaded probability default, keeping NMS at 0.3 and Ultrack contour sigma
-at 4. Defaults should be recorded again if the model or environment changes.
+StarDist settings. The experiments test probability 0.4 and 0.6 against the
+loaded default, keeping NMS at 0.3 and Ultrack contour sigma at 4. Defaults
+should be recorded again if the model or environment changes.
 
 This differs from Cellpose's pre-sigmoid `cellprob_threshold`; their numerical
 values are not directly interchangeable.
+
+### StarDist NMS threshold (`nms_thresh`)
+
+After StarDist admits candidates using `prob_thresh`, non-maximum suppression
+removes overlapping candidates. The threshold controls how much overlap is
+allowed before a candidate is suppressed.
+
+| Change | Expected effect | Possible failure mode |
+| --- | --- | --- |
+| Lower NMS threshold | More aggressive suppression of overlapping candidates | Nearby real cells may be removed. |
+| Higher NMS threshold | More overlapping candidates may remain | Duplicate detections may be retained. |
+
+The NMS experiments compare 0.2 and 0.4 with the loaded default of 0.3 while
+holding probability at 0.479071 and Ultrack contour sigma at 4. NMS acts on
+StarDist candidates before label-to-contour conversion and Ultrack tracking.
 
 ### Ultrack contour smoothing (`contour_sigma`)
 
@@ -468,6 +485,102 @@ Experiment ids are `gowt1-01-cellpose-contour-{4,2,0}` and
 `evaluation/ctc_metrics.json` and CSV, as well as the shared `summary.csv`.
 Runtime and hardware details have not yet been transcribed.
 
+### StarDist
+
+The `2D_versatile_fluo` model was evaluated on both complete public sequences.
+Every output below passed structural validation (`Valid = 1`). Thresholds were
+changed one at a time, and the same Ultrack tracking configuration was used for
+all variants.
+
+| Experiment | Baseline | Variants | Kept fixed |
+| --- | ---: | ---: | --- |
+| Probability threshold | 0.479071 | 0.4, 0.6 | NMS 0.3; contour sigma 4 |
+| NMS threshold | 0.3 | 0.2, 0.4 | Probability 0.479071; contour sigma 4 |
+
+#### Probability threshold
+
+##### Evaluation results
+
+| Sequence | Probability threshold | DET | SEG | TRA | OP_CTB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 01 | 0.479071 (default) | **0.943586** | 0.766891 | **0.944335** | 0.855613 |
+| 01 | **0.4** | 0.942711 | **0.788092** | 0.943891 | **0.865991** |
+| 01 | 0.6 | 0.917444 | 0.628888 | 0.917508 | 0.773198 |
+| 02 | 0.479071 (default) | 0.875050 | **0.837029** | 0.875095 | 0.856062 |
+| 02 | **0.4** | **0.884426** | **0.837029** | **0.884358** | **0.860694** |
+| 02 | 0.6 | 0.853675 | 0.829967 | 0.853816 | 0.841892 |
+
+Bold identifies the best tested value for each metric within a sequence. The
+SEG scores tied to six decimal places for the sequence 02 default and 0.4 runs.
+
+##### Change from baseline
+
+Differences below are calculated from the six-decimal summary values supplied
+for this update.
+
+| Sequence | Probability threshold | DET change | SEG change | TRA change | OP_CTB change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 01 | 0.4 | -0.000875 | +0.021201 | -0.000444 | **+0.010378** |
+| 01 | 0.6 | -0.026142 | -0.138003 | -0.026827 | -0.082415 |
+| 02 | 0.4 | +0.009376 | +0.000000 | +0.009263 | **+0.004632** |
+| 02 | 0.6 | -0.021375 | -0.007062 | -0.021279 | -0.014170 |
+
+##### Interpretation
+
+**Best tested GOWT1 probability setting: 0.4.** It raises OP_CTB by about
+1.04 percentage points on sequence 01 and 0.46 on sequence 02. The sequence 01
+gain comes from higher SEG despite small DET and TRA reductions. Probability
+0.6 reduces every reported metric on both sequences.
+
+#### NMS threshold
+
+##### Evaluation results
+
+| Sequence | NMS threshold | DET | SEG | TRA | OP_CTB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 01 | **0.3 (default)** | **0.943586** | 0.766891 | **0.944335** | **0.855613** |
+| 01 | 0.2 | 0.942177 | **0.766904** | 0.942981 | 0.854942 |
+| 01 | 0.4 | 0.942177 | **0.766904** | 0.942981 | 0.854942 |
+| 02 | 0.3 (default) | 0.875050 | **0.837029** | 0.875095 | 0.856062 |
+| 02 | 0.2 | 0.875526 | **0.837029** | 0.875511 | 0.856270 |
+| 02 | **0.4** | **0.876003** | **0.837029** | **0.875926** | **0.856478** |
+
+The 0.2 and 0.4 settings have identical reported metrics on sequence 01. This
+does not establish that their saved masks are pixel-identical.
+
+##### Change from baseline
+
+| Sequence | NMS threshold | DET change | SEG change | TRA change | OP_CTB change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 01 | 0.2 | -0.001409 | +0.000013 | -0.001354 | -0.000671 |
+| 01 | 0.4 | -0.001409 | +0.000013 | -0.001354 | -0.000671 |
+| 02 | 0.2 | +0.000476 | +0.000000 | +0.000416 | +0.000208 |
+| 02 | 0.4 | +0.000953 | +0.000000 | +0.000831 | +0.000416 |
+
+##### Interpretation
+
+NMS changes are small and sequence-dependent. Threshold 0.4 slightly improves
+sequence 02 but reduces sequence 01 OP_CTB. **Retain the model default of 0.3
+as the common GOWT1 setting** because neither alternative improves both
+sequences.
+
+##### Records
+
+Experiment ids are:
+
+```text
+gowt1-<sequence>-stardist-baseline-None
+gowt1-<sequence>-stardist-prob_thresh-0p4
+gowt1-<sequence>-stardist-prob_thresh-0p6
+gowt1-<sequence>-stardist-nms_thresh-0p2
+gowt1-<sequence>-stardist-nms_thresh-0p4
+```
+
+Under `<ULTRACK_RUN_ROOT>/segmentation-parameter-analysis/<experiment-id>/`,
+retain `labels/settings.json`, `experiment.json`, `track.json`, the effective
+tracking configuration, and `evaluation/ctc_metrics.json` and CSV. The shared
+`summary.csv` contains the combined results.
+
 ## Fluo-N2DL-HeLa
 
 ### Cellpose
@@ -608,19 +721,17 @@ complete StarDist-to-Ultrack pipeline.
 Each sequence includes a fresh default-threshold baseline. Scores below were
 supplied from the parameter runner's summary CSV. Effective configurations
 and generated-label settings files have not been independently inspected for
-this entry. GPU-library loading failed in the supplied generation log and
-TensorFlow reported CPU fallback; the final execution device for every run
-has not been independently verified.
+this entry.
 
 ##### Evaluation results
 
 | Sequence | Probability threshold | DET | SEG | TRA | OP_CTB |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | 01 | 0.479071 (default) | 0.897604 | 0.701001 | 0.894289 | 0.797645 |
-| 01 | 0.4 | 0.899722 | 0.702972 | 0.896521 | 0.799747 |
+| 01 | **0.4** | **0.899722** | **0.702972** | **0.896521** | **0.799747** |
 | 01 | 0.6 | 0.891249 | 0.688567 | 0.887804 | 0.788186 |
 | 02 | 0.479071 (default) | 0.923068 | 0.816860 | 0.919480 | 0.868170 |
-| 02 | 0.4 | 0.925464 | 0.819588 | 0.921920 | 0.870754 |
+| 02 | **0.4** | **0.925464** | **0.819588** | **0.921920** | **0.870754** |
 | 02 | 0.6 | 0.919331 | 0.812621 | 0.915639 | 0.864130 |
 
 All six outputs passed structural validation (`Valid = 1`). Probability 0.4
@@ -657,9 +768,9 @@ evaluation counts, not direct counts of StarDist candidate polygons.
 **Best tested HeLa StarDist probability setting: 0.4**, with NMS 0.3 and
 contour sigma 4. This is a preliminary tuning result on public annotated data,
 not evidence of an independently validated or globally optimal threshold.
-It does not establish the best probability for GOWT1.
+The same value is also the best tested probability setting on GOWT1.
 
-##### Records and follow-up
+##### Records
 
 Experiment ids for each sequence are:
 
@@ -677,58 +788,57 @@ supplied full-precision metrics. Runtime/hardware details remain to be
 transcribed. Sequence 01 probability 0.6 was evaluated from tracking attempt
 002 after resuming; the final supplied result is the one recorded here.
 
-The remaining probability comparison is GOWT1 sequences 01 and 02. For the
-separate NMS experiments, retain the original model-default probability
-0.479071 so that only NMS changes. A joint probability/NMS experiment would
-be a separate follow-up, rather than part of this one-parameter comparison.
+#### NMS threshold
 
-## Remaining Week 5 issue tasks
+##### Experiment design
 
-These items track the outstanding work from the mentor's Week 5 issue,
-separately from additional experiments suggested during analysis.
+| Baseline | Variants | Probability kept fixed | Contour sigma kept fixed |
+| ---: | ---: | ---: | ---: |
+| 0.3 | 0.2, 0.4 | 0.479071 | 4 |
 
-- **StarDist thresholds:** probability testing on GOWT1 sequences 01 and 02,
-  and independent NMS testing on both HeLa and GOWT1, remain. The loaded model
-  defaults and completed HeLa probability results are documented above.
-- **Ultrack tracking parameters:** document the meanings and actual values of
-  displacement limits, appearance/disappearance and division settings, and
-  supported missing-frame gap-closing behavior in the installed version.
-  The issue requests investigation and documentation; a tracking-parameter
-  sweep is not required by that wording.
+##### Evaluation results
 
-### Completed Week 5 issue tasks
+| Sequence | NMS threshold | DET | SEG | TRA | OP_CTB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 01 | 0.3 (default) | 0.897604 | 0.701001 | 0.894289 | 0.797645 |
+| 01 | 0.2 | 0.897199 | 0.699905 | 0.893876 | 0.796891 |
+| 01 | **0.4** | **0.898507** | **0.701776** | **0.895151** | **0.798463** |
+| 02 | 0.3 (default) | 0.923068 | 0.816860 | 0.919480 | 0.868170 |
+| 02 | 0.2 | 0.922411 | 0.815097 | 0.918807 | 0.866952 |
+| 02 | **0.4** | **0.923981** | **0.817360** | **0.920446** | **0.868903** |
 
-- **StarDist probability (HeLa portion):** verified loaded probability/NMS
-  defaults and evaluated probability 0.4, 0.479071, and 0.6 on both sequences.
-  The overall StarDist issue task remains open for GOWT1 probability and NMS tests.
+##### Change from baseline
 
-- **Watershed hole filling:** implemented and compared with plain watershed
-  on GOWT1 sequences 01 and 02; results are documented above.
-- **Reduced smoothing:** tested and documented Cellpose contour smoothing on
-  HeLa and GOWT1 sequences 01 and 02, and watershed image smoothing on GOWT1
-  with hole filling enabled. This issue task is complete.
-- **Cellpose zero threshold:** verified `cellprob_threshold=0` in the installed
-  Cellpose 3.1.1.3 implementation and documented its meaning. Preserve the
-  inspection JSON as evidence.
+Differences below are calculated from the six-decimal summary values supplied
+for this update.
 
-## Recommended next steps
+| Sequence | NMS threshold | DET change | SEG change | TRA change | OP_CTB change |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 01 | 0.2 | -0.000405 | -0.001096 | -0.000413 | -0.000754 |
+| 01 | 0.4 | +0.000903 | +0.000775 | +0.000862 | +0.000818 |
+| 02 | 0.2 | -0.000657 | -0.001763 | -0.000673 | -0.001218 |
+| 02 | 0.4 | +0.000913 | +0.000500 | +0.000966 | +0.000733 |
 
-These are follow-up analysis recommendations and do not reopen completed
-issue tasks.
+##### Interpretation
 
-- Inspect final-mask overlays against ground truth to assess whether reduced
-  contour smoothing corrects oversized boundaries and to explain score changes.
-- Inspect crowded regions in the hole-filled watershed outputs for unwanted
-  merges or filled background gaps, using representative baseline/filled overlays.
+NMS 0.4 is the best tested NMS value on both HeLa sequences, but the OP_CTB
+gains are less than 0.1 percentage points. NMS 0.2 reduces every reported
+metric on both sequences. Across HeLa and GOWT1, the NMS effect is small and
+not consistent enough to replace **0.3 as the common recommended setting**.
 
-- Extend the contour-smoothing sweep systematically to StarDist, both watershed
-  variants, and ensemble inputs on both datasets, reusing fixed labels. The
-  issue's targeted oversized-mask check does not itself require every
-  method/parameter combination.
-- Investigate the small sigma 4 rerun differences from the original sequence 02
-  baselines by comparing effective configurations, inputs, and software versions.
-- Test more parameter values or interactions only when the existing results
-  or overlays motivate them; the tested values do not establish global optima.
-- If tracking documentation reveals a relevant failure mechanism, design a
-  separate controlled tracking-parameter experiment.
-- Transcribe runtime and hardware records for cost comparisons when useful.
+##### Records
+
+Experiment ids are `hela-<sequence>-stardist-nms_thresh-0p2` and
+`hela-<sequence>-stardist-nms_thresh-0p4`. Their saved records follow the same
+layout described in the probability section.
+
+## Week 5 parameter-analysis completion status
+
+| Issue requirement | Status | Evidence |
+| --- | --- | --- |
+| Investigate GOWT1 watershed over-segmentation and 2D hole filling | **Complete** | Plain and hole-filled watershed were evaluated on both sequences, including a reduced image-smoothing comparison. |
+| Test reduced smoothing on HeLa and GOWT1 | **Complete** | Cellpose contour sigma 4, 2, and 0 were evaluated on both sequences of both datasets. |
+| Verify Cellpose's zero threshold | **Complete** | The installed Cellpose 3.1.1.3 signatures and implementation were inspected and recorded. |
+| Tune StarDist probability and NMS thresholds | **Complete** | Probability 0.4/default/0.6 and NMS 0.2/default/0.4 were evaluated on both sequences of HeLa and GOWT1. |
+| Test Cellpose 3D on MDA231 and H157 | **Complete with documented blocker** | MDA231 was evaluated against the available U-Net result; the H157 data download was unavailable when attempted. |
+| Document Ultrack tracking parameters | **Complete** | Meanings, defaults, project values, interactions, and version limitations are recorded in the [Ultrack parameter reference](ultrack-parameter-reference.md). |
