@@ -19,7 +19,7 @@ echo "start: $(date)  host: $(hostname)"
 nvidia-smi | head -15
 python -c "import torch; print('cuda:', torch.cuda.is_available(), torch.cuda.get_device_name(0))"
 
-export PYTHONPATH=$REPO_ROOT/external/EmbedTrack:${PYTHONPATH:-}
+export PYTHONPATH=$REPO_ROOT/src:$REPO_ROOT/external/EmbedTrack:${PYTHONPATH:-}
 cd "$REPO_ROOT"
 jupyter nbconvert --to notebook --execute $REPO_ROOT/notebooks/embedtrack/embedtrack_pretrained_eval.ipynb --output-dir "$HOME" \
   --output embedtrack_pretrained_eval_executed.ipynb \
