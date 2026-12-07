@@ -4,11 +4,10 @@ from pathlib import Path
 
 import tifffile
 
-
-SOURCE_MOVIE = Path("external/data/cls_raw/MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif")
-OUTPUT_DIR = Path(
-    "external/data/cropped_movies_frame0_19_scripted/runner_input"
+SOURCE_MOVIE = Path(
+    "external/data/cls_raw/MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif"
 )
+OUTPUT_DIR = Path("external/data/cropped_movies_frame0_19_scripted/runner_input")
 
 FRAME_START = 0
 FRAME_STOP = 20  # Exclusive: includes frames 0 through 19
@@ -17,6 +16,7 @@ X = 2048
 Y = 320
 WIDTH = 1024
 HEIGHT = 1024
+EXPECTED_MOVIE_DIMENSIONS = 3
 
 
 def main() -> None:
@@ -24,10 +24,8 @@ def main() -> None:
     movie = tifffile.imread(SOURCE_MOVIE)
     print(f"Original movie: shape={movie.shape}, dtype={movie.dtype}")
 
-    if movie.ndim != 3:
-        raise ValueError(
-            f"Expected a movie shaped (T, Y, X), but found {movie.shape}."
-        )
+    if movie.ndim != EXPECTED_MOVIE_DIMENSIONS:
+        raise ValueError(f"Expected a movie shaped (T, Y, X), but found {movie.shape}.")
 
     if FRAME_STOP > movie.shape[0]:
         raise ValueError(
@@ -39,9 +37,7 @@ def main() -> None:
     y_stop = Y + HEIGHT
 
     if y_stop > movie.shape[1] or x_stop > movie.shape[2]:
-        raise ValueError(
-            "The requested crop extends outside the original image."
-        )
+        raise ValueError("The requested crop extends outside the original image.")
 
     cropped = movie[FRAME_START:FRAME_STOP, Y:y_stop, X:x_stop]
 

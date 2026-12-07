@@ -49,7 +49,7 @@ def _paths(directory: Path, prefix: str, frames: int) -> list[Path]:
     return paths
 
 
-def _safe_ratio(numerator: int | float, denominator: int | float) -> float:
+def _safe_ratio(numerator: float, denominator: float) -> float:
     """Return a ratio, or zero when the denominator is zero."""
     return float(numerator / denominator) if denominator else 0.0
 
@@ -77,19 +77,14 @@ def _match_frame(
         return_inverse=True,
     )
     overlap_counts = np.bincount(
-        reference_inverse.ravel() * len(prediction_ids)
-        + prediction_inverse.ravel(),
+        reference_inverse.ravel() * len(prediction_ids) + prediction_inverse.ravel(),
         minlength=len(reference_ids) * len(prediction_ids),
     ).reshape(len(reference_ids), len(prediction_ids))
 
     reference_areas = overlap_counts.sum(axis=1)
     prediction_areas = overlap_counts.sum(axis=0)
     intersections = overlap_counts[1:, 1:]
-    unions = (
-        reference_areas[1:, None]
-        + prediction_areas[None, 1:]
-        - intersections
-    )
+    unions = reference_areas[1:, None] + prediction_areas[None, 1:] - intersections
     ious = np.divide(
         intersections,
         unions,
@@ -174,12 +169,10 @@ def _identity_metrics(
     identity_true_positives = 0
     if reference_ids and prediction_ids:
         reference_index = {
-            reference_id: index
-            for index, reference_id in enumerate(reference_ids)
+            reference_id: index for index, reference_id in enumerate(reference_ids)
         }
         prediction_index = {
-            prediction_id: index
-            for index, prediction_id in enumerate(prediction_ids)
+            prediction_id: index for index, prediction_id in enumerate(prediction_ids)
         }
         counts = np.zeros(
             (len(reference_ids), len(prediction_ids)),
@@ -194,9 +187,7 @@ def _identity_metrics(
         identity_true_positives = int(counts[rows, columns].sum())
 
     identity_false_negatives = reference_detections - identity_true_positives
-    identity_false_positives = (
-        evaluated_prediction_detections - identity_true_positives
-    )
+    identity_false_positives = evaluated_prediction_detections - identity_true_positives
     identity_precision = _safe_ratio(
         identity_true_positives,
         identity_true_positives + identity_false_positives,
@@ -238,8 +229,7 @@ def _link_metrics(
 
     for frame in range(len(reference_ids_by_frame) - 1):
         continuing_ids = (
-            reference_ids_by_frame[frame]
-            & reference_ids_by_frame[frame + 1]
+            reference_ids_by_frame[frame] & reference_ids_by_frame[frame + 1]
         )
         reference_links += len(continuing_ids)
         for reference_id in continuing_ids:
@@ -269,7 +259,9 @@ def _link_metrics(
     }
 
 
-def evaluate(args: argparse.Namespace) -> tuple[dict[str, object], list[dict[str, object]]]:
+def evaluate(
+    args: argparse.Namespace,
+) -> tuple[dict[str, object], list[dict[str, object]]]:
     """Evaluate all frames and return a report and per-frame rows."""
     if args.frames <= 0:
         raise ValueError("--frames must be greater than zero.")
@@ -300,18 +292,14 @@ def evaluate(args: argparse.Namespace) -> tuple[dict[str, object], list[dict[str
         segmentation = tifffile.imread(paths[0])
         reference = tifffile.imread(paths[1])
         prediction = tifffile.imread(paths[2])
-        if not (
-            segmentation.shape == reference.shape == prediction.shape
-        ):
+        if not (segmentation.shape == reference.shape == prediction.shape):
             raise ValueError(
                 f"Frame {frame} shapes differ: {segmentation.shape}, "
                 f"{reference.shape}, and {prediction.shape}."
             )
 
         segmentation_ids = [
-            segment_id
-            for segment_id in np.unique(segmentation)
-            if segment_id != 0
+            segment_id for segment_id in np.unique(segmentation) if segment_id != 0
         ]
         unassigned_mask = (segmentation != 0) & (reference == 0)
         unassigned_ids = [
@@ -352,9 +340,7 @@ def evaluate(args: argparse.Namespace) -> tuple[dict[str, object], list[dict[str
             "matched_iou_sum",
         )
     }
-    evaluated_predictions = (
-        totals["predicted_objects"] - totals["ignored_predictions"]
-    )
+    evaluated_predictions = totals["predicted_objects"] - totals["ignored_predictions"]
     detection_precision = _safe_ratio(
         totals["matched_objects"],
         totals["matched_objects"] + totals["false_positives"],
@@ -406,15 +392,11 @@ def evaluate(args: argparse.Namespace) -> tuple[dict[str, object], list[dict[str
             "evaluated_at_utc": datetime.now(UTC).isoformat(),
             "run_name": args.run_name,
             "segmentation_dir": str(args.segmentation_dir.resolve()),
-            "tracking_reference_dir": str(
-                args.tracking_reference_dir.resolve()
-            ),
+            "tracking_reference_dir": str(args.tracking_reference_dir.resolve()),
             "result_dir": str(args.result_dir.resolve()),
             "frames": args.frames,
             "iou_threshold": args.iou_threshold,
-            "ambiguous_overlap_threshold": (
-                args.ambiguous_overlap_threshold
-            ),
+            "ambiguous_overlap_threshold": (args.ambiguous_overlap_threshold),
         },
         "metrics": metrics,
         "limitations": [

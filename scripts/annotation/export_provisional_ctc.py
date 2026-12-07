@@ -68,9 +68,7 @@ def _split_disconnected_track_spans(
             new_track_id = next_track_id
             next_track_id += 1
             for frame in span:
-                exported_masks[frame][
-                    exported_masks[frame] == track_id
-                ] = new_track_id
+                exported_masks[frame][exported_masks[frame] == track_id] = new_track_id
             split_records.append(
                 {
                     "source_track_id": track_id,
@@ -96,9 +94,7 @@ def _track_rows(tracking_masks: list[np.ndarray]) -> list[tuple[int, int, int, i
     for track_id, frames in sorted(frames_by_track.items()):
         expected = list(range(min(frames), max(frames) + 1))
         if frames != expected:
-            raise ValueError(
-                f"Track {track_id} is not temporally contiguous: {frames}"
-            )
+            raise ValueError(f"Track {track_id} is not temporally contiguous: {frames}")
         rows.append((track_id, min(frames), max(frames), 0))
     return rows
 
@@ -137,13 +133,9 @@ def main() -> None:
     result_paths = _mask_paths(args.result_dir, args.frames)
     result_track_path = args.result_dir / "res_track.txt"
     if not result_track_path.is_file():
-        raise FileNotFoundError(
-            f"Missing result track file: {result_track_path}"
-        )
+        raise FileNotFoundError(f"Missing result track file: {result_track_path}")
 
-    segmentation_masks = [
-        tifffile.imread(path) for path in segmentation_paths
-    ]
+    segmentation_masks = [tifffile.imread(path) for path in segmentation_paths]
     tracking_masks = [tifffile.imread(path) for path in tracking_paths]
     expected_shape = segmentation_masks[0].shape
     for frame, (segmentation, tracking) in enumerate(
@@ -159,9 +151,7 @@ def main() -> None:
                 f"Tracking pixels extend outside segmentation in frame {frame}."
             )
 
-    exported_tracking, split_records = _split_disconnected_track_spans(
-        tracking_masks
-    )
+    exported_tracking, split_records = _split_disconnected_track_spans(tracking_masks)
     track_rows = _track_rows(exported_tracking)
 
     _prepare_output(args.output_root, args.overwrite)

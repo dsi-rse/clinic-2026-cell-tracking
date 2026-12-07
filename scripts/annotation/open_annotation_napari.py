@@ -11,13 +11,10 @@ import tifffile
 from napari.utils.colormaps import DirectLabelColormap
 from napari.utils.notifications import show_info, show_warning
 
+FREEHAND_COORDINATE_DIMENSIONS = 3
 
-raw_dir = Path(
-    "external/data/cropped_movies_frame0_19/runner_input"
-)
-mask_dir = Path(
-    "external/annotations/cls-loose-colony/labels-working"
-)
+raw_dir = Path("external/data/cropped_movies_frame0_19/runner_input")
+mask_dir = Path("external/annotations/cls-loose-colony/labels-working")
 track_mask_dir = Path(
     "external/annotations/cls-loose-colony/tracking-draft-mutual-best"
 )
@@ -27,22 +24,17 @@ checkpoint_path = Path(
 
 raw_paths = [raw_dir / f"t{frame:03d}.tif" for frame in range(20)]
 mask_paths = [mask_dir / f"mask{frame:03d}.tif" for frame in range(20)]
-track_mask_paths = [
-    track_mask_dir / f"mask{frame:03d}.tif" for frame in range(20)
-]
+track_mask_paths = [track_mask_dir / f"mask{frame:03d}.tif" for frame in range(20)]
 
 missing = [
-    path for path in raw_paths + mask_paths + track_mask_paths
-    if not path.is_file()
+    path for path in raw_paths + mask_paths + track_mask_paths if not path.is_file()
 ]
 if missing:
     raise FileNotFoundError(f"Missing input files: {missing}")
 
 images = np.stack([tifffile.imread(path) for path in raw_paths])
 labels = np.stack([tifffile.imread(path) for path in mask_paths])
-track_labels = np.stack(
-    [tifffile.imread(path) for path in track_mask_paths]
-)
+track_labels = np.stack([tifffile.imread(path) for path in track_mask_paths])
 
 expected_shape = (20, 1024, 1024)
 if images.shape != expected_shape:
@@ -50,9 +42,7 @@ if images.shape != expected_shape:
 if labels.shape != expected_shape:
     raise ValueError(f"Unexpected label shape: {labels.shape}")
 if track_labels.shape != expected_shape:
-    raise ValueError(
-        f"Unexpected track-label shape: {track_labels.shape}"
-    )
+    raise ValueError(f"Unexpected track-label shape: {track_labels.shape}")
 
 print(f"Raw images: {images.shape}, {images.dtype}")
 print(f"Labels: {labels.shape}, {labels.dtype}")
@@ -106,7 +96,7 @@ freehand_layer.mode = "add_polygon_lasso"
 def _shapes_are_single_frame(layer) -> bool:
     """Return whether every freehand shape belongs to one time frame."""
     for polygon in layer.data:
-        if polygon.shape[1] != 3:
+        if polygon.shape[1] != FREEHAND_COORDINATE_DIMENSIONS:
             show_warning("Expected freehand coordinates shaped (T, Y, X).")
             return False
         if not np.allclose(polygon[:, 0], polygon[0, 0]):
@@ -143,9 +133,7 @@ def commit_new_segmentation_labels(layer) -> None:
     labels_layer.selected_label = next_label - 1
     committed_count = layer.nshapes
     _clear_freehand_shapes(layer)
-    show_info(
-        f"Added {committed_count} new segmentation label(s)."
-    )
+    show_info(f"Added {committed_count} new segmentation label(s).")
 
 
 @freehand_layer.bind_key("E", overwrite=True)
@@ -158,20 +146,16 @@ def extend_selected_segmentation_label(layer) -> None:
         return
 
     polygon = layer.data[0]
-    frame = int(round(float(polygon[0, 0])))
+    frame = round(float(polygon[0, 0]))
     label_id = int(labels_layer.selected_label)
-    if label_id == 0 or not np.any(
-        labels_layer.data[frame] == label_id
-    ):
+    if label_id == 0 or not np.any(labels_layer.data[frame] == label_id):
         show_warning(
             "Select an existing segmentation label in this frame with the "
             "picker before pressing E."
         )
         return
 
-    pixel_count_before = np.count_nonzero(
-        labels_layer.data[frame] == label_id
-    )
+    pixel_count_before = np.count_nonzero(labels_layer.data[frame] == label_id)
     preserve_labels = labels_layer.preserve_labels
     labels_layer.preserve_labels = True
     try:
@@ -179,14 +163,10 @@ def extend_selected_segmentation_label(layer) -> None:
     finally:
         labels_layer.preserve_labels = preserve_labels
 
-    pixel_count_after = np.count_nonzero(
-        labels_layer.data[frame] == label_id
-    )
+    pixel_count_after = np.count_nonzero(labels_layer.data[frame] == label_id)
     added_pixels = pixel_count_after - pixel_count_before
     _clear_freehand_shapes(layer)
-    show_info(
-        f"Extended segmentation label {label_id} by {added_pixels} pixel(s)."
-    )
+    show_info(f"Extended segmentation label {label_id} by {added_pixels} pixel(s).")
 
 
 @freehand_layer.bind_key("T", overwrite=True)
@@ -200,9 +180,7 @@ def commit_selected_track_id(layer) -> None:
 
     track_id = int(track_labels_layer.selected_label)
     if track_id == 0 or not np.any(track_labels_layer.data == track_id):
-        show_warning(
-            "Select an existing track ID with the picker before pressing T."
-        )
+        show_warning("Select an existing track ID with the picker before pressing T.")
         return
 
     track_labels_layer.paint_polygon(layer.data[0], track_id)
@@ -223,18 +201,15 @@ def _selected_segmentation_mask() -> tuple[int, int, np.ndarray] | None:
     segment_id = int(labels_layer.selected_label)
     segment_mask = labels_layer.data[frame] == segment_id
     if segment_id == 0 or not np.any(segment_mask):
-        show_warning(
-            "Select a nucleus in labels-working with the picker first."
-        )
+        show_warning("Select a nucleus in labels-working with the picker first.")
         return None
     return frame, segment_id, segment_mask
 
 
 def _refresh_tracking_review(frame: int) -> None:
     """Update the magenta review overlay after a tracking edit."""
-    unassigned_tracking_layer.data[frame] = (
-        (labels_layer.data[frame] != 0)
-        & (track_labels_layer.data[frame] == 0)
+    unassigned_tracking_layer.data[frame] = (labels_layer.data[frame] != 0) & (
+        track_labels_layer.data[frame] == 0
     )
     unassigned_tracking_layer.refresh()
     track_labels_layer.refresh()
@@ -306,15 +281,11 @@ print(
     "X to clear its assignment. Magenta nuclei need tracking review."
 )
 
-tracks_path = Path(
-     "external/runs/cls-frames0-19-ultrack-maxdist50/tracks.csv"
-)
+tracks_path = Path("external/runs/cls-frames0-19-ultrack-maxdist50/tracks.csv")
 tracks = pd.read_csv(tracks_path)
 
 # Reconstruct the mother–daughter relationships.
-track_parents = tracks[
-    ["track_id", "parent_track_id"]
-].drop_duplicates()
+track_parents = tracks[["track_id", "parent_track_id"]].drop_duplicates()
 
 graph = {
     int(row.track_id): [int(row.parent_track_id)]
@@ -353,9 +324,7 @@ def _write_mask_temps(
 def _save_annotations() -> None:
     """Atomically save the editable segmentation and tracking masks."""
     if labels_layer.data.shape != expected_shape:
-        raise ValueError(
-            f"Cannot save segmentation shape {labels_layer.data.shape}."
-        )
+        raise ValueError(f"Cannot save segmentation shape {labels_layer.data.shape}.")
     if track_labels_layer.data.shape != expected_shape:
         raise ValueError(
             f"Cannot save track-label shape {track_labels_layer.data.shape}."
@@ -363,9 +332,7 @@ def _save_annotations() -> None:
 
     temporary_files = []
     try:
-        temporary_files.extend(
-            _write_mask_temps(labels_layer.data, mask_paths)
-        )
+        temporary_files.extend(_write_mask_temps(labels_layer.data, mask_paths))
         temporary_files.extend(
             _write_mask_temps(track_labels_layer.data, track_mask_paths)
         )
@@ -387,9 +354,7 @@ def _save_annotations() -> None:
         "tracking_dtype": str(track_labels_layer.data.dtype),
         "tracking_max_label": int(track_labels_layer.data.max()),
         "uncommitted_freehand_shapes": freehand_layer.nshapes,
-        "lineage_note": (
-            "Pixel masks were saved; res_track.txt was not changed."
-        ),
+        "lineage_note": ("Pixel masks were saved; res_track.txt was not changed."),
     }
     temporary_checkpoint = checkpoint_path.with_suffix(".tmp")
     temporary_checkpoint.write_text(

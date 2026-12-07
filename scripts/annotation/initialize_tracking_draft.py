@@ -8,13 +8,8 @@ from pathlib import Path
 import numpy as np
 import tifffile
 
-
-DEFAULT_SEGMENTATION_DIR = Path(
-    "external/annotations/cls-loose-colony/labels-working"
-)
-DEFAULT_TRACKING_DIR = Path(
-    "external/annotations/cls-loose-colony/tracking-working"
-)
+DEFAULT_SEGMENTATION_DIR = Path("external/annotations/cls-loose-colony/labels-working")
+DEFAULT_TRACKING_DIR = Path("external/annotations/cls-loose-colony/tracking-working")
 DEFAULT_OUTPUT_DIR = Path(
     "external/annotations/cls-loose-colony/tracking-draft-mutual-best"
 )
@@ -102,15 +97,9 @@ def initialize_frame(
     review_rows = []
 
     segment_ids = [
-        int(segment_id)
-        for segment_id in np.unique(segmentation)
-        if segment_id != 0
+        int(segment_id) for segment_id in np.unique(segmentation) if segment_id != 0
     ]
-    track_ids = [
-        int(track_id)
-        for track_id in np.unique(tracking)
-        if track_id != 0
-    ]
+    track_ids = [int(track_id) for track_id in np.unique(tracking) if track_id != 0]
 
     best_segment_for_track = {}
     for track_id in track_ids:
@@ -121,9 +110,7 @@ def initialize_frame(
         ]
         if overlapping_segments:
             overlapping_segments.sort(
-                key=lambda segment_id: intersections[
-                    (segment_id, track_id)
-                ],
+                key=lambda segment_id: intersections[(segment_id, track_id)],
                 reverse=True,
             )
             best_segment = overlapping_segments[0]
@@ -152,23 +139,17 @@ def initialize_frame(
             status = "no_overlap"
         else:
             overlapping_track_ids.sort(
-                key=lambda track_id: intersections[
-                    (segment_id, track_id)
-                ],
+                key=lambda track_id: intersections[(segment_id, track_id)],
                 reverse=True,
             )
             best_track_id = overlapping_track_ids[0]
-            best_intersection = intersections[
-                (segment_id, best_track_id)
-            ]
+            best_intersection = intersections[(segment_id, best_track_id)]
             second_intersection = (
                 intersections[(segment_id, overlapping_track_ids[1])]
                 if len(overlapping_track_ids) > 1
                 else 0
             )
-            dominance = best_intersection / (
-                best_intersection + second_intersection
-            )
+            dominance = best_intersection / (best_intersection + second_intersection)
 
             segment_area = int(np.count_nonzero(segmentation == segment_id))
             track_area = int(np.count_nonzero(tracking == best_track_id))
@@ -212,9 +193,7 @@ def main() -> None:
     if not 0.0 <= args.minimum_iou <= 1.0:
         raise ValueError("--minimum-iou must be between zero and one.")
     if not 0.0 <= args.minimum_dominance <= 1.0:
-        raise ValueError(
-            "--minimum-dominance must be between zero and one."
-        )
+        raise ValueError("--minimum-dominance must be between zero and one.")
 
     segmentation_paths = _input_paths(args.segmentation_dir, args.frames)
     tracking_paths = _input_paths(args.tracking_dir, args.frames)
@@ -257,10 +236,7 @@ def main() -> None:
                 "needs_review": review,
             }
         )
-        print(
-            f"Frame {frame:02d}: assigned {assigned}, "
-            f"needs review {review}"
-        )
+        print(f"Frame {frame:02d}: assigned {assigned}, needs review {review}")
 
     review_path = args.output_dir / "assignment_review.csv"
     with review_path.open("w", newline="", encoding="utf-8") as review_file:
