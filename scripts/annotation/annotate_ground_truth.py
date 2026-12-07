@@ -141,7 +141,7 @@ def make_console_helpers(viewer, labels_layer, args: argparse.Namespace) -> dict
         rows = table[table.id == track_id]
         if rows.empty:
             raise ValueError(f"Track {track_id} does not exist.")
-        nearest = rows.iloc[int((rows.t - frame).abs().values.argmin())]
+        nearest = rows.iloc[int((rows.t - frame).abs().to_numpy().argmin())]
         viewer.dims.set_point(0, frame)
         viewer.scene.camera.center = (float(nearest.y), float(nearest.x))
         viewer.scene.camera.zoom = 3

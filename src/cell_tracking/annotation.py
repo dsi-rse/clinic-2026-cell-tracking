@@ -245,7 +245,7 @@ def append_to_error_log(
         note: Optional free-text detail.
     """
     is_new = not path.is_file()
-    with open(path, "a", newline="") as log_file:
+    with path.open("a", newline="") as log_file:
         writer = csv.writer(log_file)
         if is_new:
             writer.writerow(ERROR_LOG_COLUMNS)
@@ -317,7 +317,7 @@ def write_ground_truth(
         tifffile.imwrite(tracking_dir / f"man_track{frame_index:03d}.tif", frame)
         tifffile.imwrite(segmentation_dir / f"man_seg{frame_index:03d}.tif", frame)
 
-    with open(tracking_dir / "man_track.txt", "w") as track_file:
+    with (tracking_dir / "man_track.txt").open("w") as track_file:
         for track_id, (first, last, _) in sorted(spans.items()):
             parent = parents.get(track_id, 0)
             parent = parent if parent in spans else 0
