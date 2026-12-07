@@ -394,6 +394,69 @@ identity outputs are **not CTC metrics** and should not replace the table above.
 
 ## 7. Outputs to preserve
 
+### Cluster upload package
+
+Use the following distinctive name for the mentor-facing ground-truth archive:
+
+```text
+Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
+```
+
+The name records the lab dataset, signal, crop origin, crop size, frame range,
+ground-truth status, version, and creation date. The archive contains only the
+ground truth and its review records; it does not contain the Ultrack comparison
+result. Its top-level directory has the same name without `.tar.gz` and
+contains:
+
+```text
+01_GT/                       # CTC SEG and TRA ground truth
+review_records/              # lineage, correction, and exclusion CSV files
+README.md                    # dataset and subset description
+ground_truth_manifest.json   # export provenance and counts
+```
+
+Upload the archive and its checksum file together:
+
+```text
+external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
+external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256
+```
+
+Approved cluster destination:
+
+```text
+<APPROVED_SHARED_CLUSTER_ROOT>/annotated/
+```
+
+Upload status: the archive and checksum file were uploaded to this directory
+on December 7, 2026. Checksum verification remains the final transfer check.
+
+Create the destination and upload from the local repository root:
+
+```bash
+ssh fe.ds \
+  'mkdir -p <APPROVED_SHARED_CLUSTER_ROOT>/annotated'
+
+scp \
+  external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz \
+  external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256 \
+  fe.ds:<APPROVED_SHARED_CLUSTER_ROOT>/annotated/
+```
+
+After transfer, verify it from the destination directory with:
+
+```bash
+ssh fe.ds \
+  'cd <APPROVED_SHARED_CLUSTER_ROOT>/annotated && \
+   sha256sum -c Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256'
+```
+
+Expected SHA-256:
+
+```text
+9f09a58ed130c6c2b28bcd40bfcfca313134f1a1747a3f87ed7f605031e3d71d
+```
+
 Keep these ignored local artifacts:
 
 ```text
@@ -407,6 +470,7 @@ external/annotations/cls-loose-colony/manual_tracking_corrections.csv
 external/annotations/cls-loose-colony/manual_segmentation_exclusions.csv
 external/runs/cls-frames0-19-ultrack-maxdist40-current/      # comparison run
 external/ctc/cls-loose-colony-final-maxdist40/              # final GT, result, records, and scores
+external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
 ```
 
 Preserve the automated seed separately from all manual corrections. Do not
@@ -423,10 +487,12 @@ Completed:
 - 20 out-of-scope objects excluded with an audit record;
 - all 1,603 retained instances assigned to tracks;
 - fresh `max_distance=40` comparison run; and
-- final lineage-aware CTC export and evaluation.
+- final lineage-aware CTC export and evaluation; and
+- final ground-truth archive and checksum uploaded to the approved cluster
+  directory.
 
 Remaining project-level follow-up:
 
-- transfer the final package to the team-approved cluster or shared location;
+- verify the uploaded archive checksum on the cluster;
 - obtain a final second-person spot check if requested; and
 - evaluate additional parameter configurations against this fixed ground truth.
