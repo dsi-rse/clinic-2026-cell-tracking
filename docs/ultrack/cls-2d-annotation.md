@@ -445,7 +445,7 @@ The baseline and eight completed sweep runs were packaged together and
 uploaded to:
 
 ```text
-<APPROVED_SHARED_CLUSTER_ROOT>/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207.tar.gz
+${APPROVED_SHARED_CLUSTER_ROOT}/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207.tar.gz
 ```
 
 The archive checksum was verified successfully on the cluster on December 7,
@@ -460,7 +460,7 @@ files were verified. Use this directory as the primary location for browsing
 the completed runs:
 
 ```text
-<APPROVED_SHARED_CLUSTER_ROOT>/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207/
+${APPROVED_SHARED_CLUSTER_ROOT}/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207/
 ```
 
 The extracted directory contains the baseline in
@@ -545,30 +545,36 @@ external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_202
 Approved cluster destination:
 
 ```text
-<APPROVED_SHARED_CLUSTER_ROOT>/annotated/
+${APPROVED_SHARED_CLUSTER_ROOT}/annotated/
 ```
 
 Upload status: the archive and checksum file were uploaded to this directory
 on December 7, 2026. Checksum verification remains the final transfer check.
 
+The internal value of `APPROVED_SHARED_CLUSTER_ROOT` is intentionally omitted
+from the repository. Obtain it through the project team's approved private
+channel and set it locally before running the commands below. Do not commit its
+value.
+
 Create the destination and upload from the local repository root:
 
 ```bash
-ssh fe.ds \
-  'mkdir -p <APPROVED_SHARED_CLUSTER_ROOT>/annotated'
+export APPROVED_SHARED_CLUSTER_ROOT="<path supplied internally>"
+
+ssh fe.ds "mkdir -p '${APPROVED_SHARED_CLUSTER_ROOT}/annotated'"
 
 scp \
   external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz \
   external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256 \
-  fe.ds:<APPROVED_SHARED_CLUSTER_ROOT>/annotated/
+  "fe.ds:${APPROVED_SHARED_CLUSTER_ROOT}/annotated/"
 ```
 
 After transfer, verify it from the destination directory with:
 
 ```bash
 ssh fe.ds \
-  'cd <APPROVED_SHARED_CLUSTER_ROOT>/annotated && \
-   sha256sum -c Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256'
+  "cd '${APPROVED_SHARED_CLUSTER_ROOT}/annotated' && \
+   sha256sum -c Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256"
 ```
 
 Expected SHA-256:
