@@ -420,53 +420,36 @@ This was a one-factor-at-a-time sweep. The baseline used `power=4`,
 `disappear_weight=-0.001`, `max_distance=40`, and `min_area=100`. Each sweep
 run changed only one value while keeping the other three at the baseline.
 
-| Run | `power` | `disappear_weight` | `max_distance` | `min_area` | Archive member |
+| Run | `power` | `disappear_weight` | `max_distance` | `min_area` | Cluster result directory |
 | --- | ---: | ---: | ---: | ---: | --- |
-| Baseline | 4 | -0.001 | 40 | 100 | `external/runs/cls-frames0-19-ultrack-maxdist40-current/` |
-| `power-2` | 2 | -0.001 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/power-2/` |
-| `power-6-rerun` | 6 | -0.001 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/power-6-rerun/` |
-| `disappear-m0p0001` | 4 | -0.0001 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/disappear-m0p0001/` |
-| `disappear-m0p01` | 4 | -0.01 | 40 | 100 | `external/runs/cls-frames0-19-parameter-sweep/disappear-m0p01/` |
-| `max-distance-60` | 4 | -0.001 | 60 | 100 | `external/runs/cls-frames0-19-parameter-sweep/max-distance-60/` |
-| `max-distance-80` | 4 | -0.001 | 80 | 100 | `external/runs/cls-frames0-19-parameter-sweep/max-distance-80/` |
-| `min-area-50` | 4 | -0.001 | 40 | 50 | `external/runs/cls-frames0-19-parameter-sweep/min-area-50/` |
-| `min-area-200` | 4 | -0.001 | 40 | 200 | `external/runs/cls-frames0-19-parameter-sweep/min-area-200/` |
+| Baseline | 4 | -0.001 | 40 | 100 | `baseline-max-distance-40/` |
+| `power-2` | 2 | -0.001 | 40 | 100 | `power-2/` |
+| `power-6` | 6 | -0.001 | 40 | 100 | `power-6/` |
+| `disappear-m0p0001` | 4 | -0.0001 | 40 | 100 | `disappear-m0p0001/` |
+| `disappear-m0p01` | 4 | -0.01 | 40 | 100 | `disappear-m0p01/` |
+| `max-distance-60` | 4 | -0.001 | 60 | 100 | `max-distance-60/` |
+| `max-distance-80` | 4 | -0.001 | 80 | 100 | `max-distance-80/` |
+| `min-area-50` | 4 | -0.001 | 40 | 50 | `min-area-50/` |
+| `min-area-200` | 4 | -0.001 | 40 | 200 | `min-area-200/` |
 
-The completed sweep runs are currently stored locally under:
+The Git-tracked sweep provenance, environment, hardware, job IDs, commands,
+and score table are recorded in:
 
-```text
-external/runs/cls-frames0-19-parameter-sweep/
-```
+- [`run_metadata.yaml`](../../runs/20261207_ultrack_Gardel_CLS_LooseColony_sweep/run_metadata.yaml)
+- [`scores.md`](../../runs/20261207_ultrack_Gardel_CLS_LooseColony_sweep/scores.md)
 
-The earlier `power-6/` directory is an interrupted partial run and is not part
-of the results. The valid completed experiment is `power-6-rerun/`.
-
-The baseline and eight completed sweep runs were packaged together and
-uploaded to:
+The authoritative cluster outputs are stored in the approved shared location
+under this directory name:
 
 ```text
-${APPROVED_SHARED_CLUSTER_ROOT}/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207.tar.gz
+Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_cluster_v1_20261207/
 ```
 
-The archive checksum was verified successfully on the cluster on December 7,
-2026. Its SHA-256 is:
-
-```text
-ebdba6bd6e0c0a5cf626515455d8e7a37ef824b19382f019ab7a3566c6f96e58
-```
-
-The archive was extracted on the cluster, and all nine `run_report.json`
-files were verified. Use this directory as the primary location for browsing
-the completed runs:
-
-```text
-${APPROVED_SHARED_CLUSTER_ROOT}/annotated/parameter_sweeps/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207/
-```
-
-The extracted directory contains the baseline in
-`cls-frames0-19-ultrack-maxdist40-current/` and the eight alternatives in
-`cls-frames0-19-parameter-sweep/`. Keep the archive and checksum alongside the
-extracted directory as the immutable transfer copy.
+Slurm array `2366742` produced all nine complete tracking outputs on repository
+commit `1864aba`. Its tasks exited during evaluation because the original
+ground-truth archive contained duplicate macOS metadata TIFFs. After those
+files were removed, recovery job `2366900` evaluated the retained outputs
+successfully. No tracking run was repeated.
 
 ### Results
 
@@ -476,23 +459,23 @@ better.
 
 | Configuration | Tracks | DET | SEG | TRA | AOGM | FN | EA | OP_CTB |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Baseline (`max_distance=40`) | 207 | 0.924142 | 0.916406 | 0.914957 | 1544.0 | 111 | 182 | 0.915682 |
-| `power=2` | 253 | 0.934997 | 0.929361 | 0.923825 | 1383.0 | 97 | 168 | 0.926593 |
-| `power=6` | 173 | 0.895384 | 0.888442 | 0.887665 | 2039.5 | 158 | 209 | 0.888054 |
-| `disappear_weight=-0.0001` | 215 | 0.929632 | 0.921746 | 0.919721 | 1457.5 | 102 | 181 | 0.920734 |
-| `disappear_weight=-0.01` | 178 | 0.904679 | 0.897154 | 0.897028 | 1869.5 | 142 | 197 | 0.897091 |
-| **`max_distance=60`** | **176** | **0.940487** | **0.932624** | **0.933161** | **1213.5** | **85** | **123** | **0.932892** |
-| `max_distance=80` | 169 | 0.940175 | 0.932000 | 0.932004 | 1234.5 | 85 | 127 | 0.932002 |
-| `min_area=50` | 205 | 0.923082 | 0.915120 | 0.914048 | 1560.5 | 112 | 183 | 0.914584 |
-| `min_area=200` | 206 | 0.924080 | 0.916124 | 0.915012 | 1543.0 | 111 | 182 | 0.915568 |
+| Baseline (`max_distance=40`) | 204 | 0.921273 | 0.913529 | 0.912230 | 1593.5 | 116 | 185 | 0.912880 |
+| `power=2` | 247 | 0.935184 | 0.929859 | 0.924238 | 1375.5 | 97 | 167 | 0.927048 |
+| `power=6` | 171 | 0.892265 | 0.885579 | 0.884663 | 2094.0 | 163 | 212 | 0.885121 |
+| `disappear_weight=-0.0001` | 213 | 0.926762 | 0.918869 | 0.916940 | 1508.0 | 107 | 184 | 0.917904 |
+| `disappear_weight=-0.01` | 180 | 0.904117 | 0.896531 | 0.896395 | 1881.0 | 143 | 198 | 0.896463 |
+| **`max_distance=60`** | **176** | **0.940112** | **0.932000** | **0.932665** | **1222.5** | **85** | **125** | **0.932332** |
+| `max_distance=80` | 171 | 0.939800 | 0.932000 | 0.931894 | 1236.5 | 86 | 125 | 0.931947 |
+| `min_area=50` | 207 | 0.923144 | 0.915120 | 0.913993 | 1561.5 | 112 | 185 | 0.914556 |
+| `min_area=200` | 204 | 0.921210 | 0.913247 | 0.912230 | 1593.5 | 116 | 185 | 0.912739 |
 
 `max_distance=60` produced the strongest overall result. Relative to the
 baseline:
 
-- Increased OP_CTB from 0.915682 to 0.932892.
-- Increased TRA from 0.914957 to 0.933161.
-- Reduced AOGM from 1544.0 to 1213.5 and missed nuclei from 111 to 85.
-- Reduced missing links from 182 to 123.
+- Increased OP_CTB from 0.912880 to 0.932332.
+- Increased TRA from 0.912230 to 0.932665.
+- Reduced AOGM from 1593.5 to 1222.5 and missed nuclei from 116 to 85.
+- Reduced missing links from 185 to 125.
 
 ### Recommendation
 
@@ -506,11 +489,12 @@ max_distance = 60
 min_area = 100
 ```
 
-`max_distance=80` was a close second but did not improve any primary CTC score
-over `max_distance=60`. The recommendation is specific to this 20-frame,
-1024-by-1024 region. Because the sweep varied one parameter at a time, it does
-not test interactions between parameters and should be checked on the other
-team regions before selecting a dataset-wide configuration.
+`max_distance=80` was a close second and produced effectively the same SEG,
+but `max_distance=60` had higher DET, TRA, and OP_CTB and lower AOGM. The
+recommendation is specific to this 20-frame, 1024-by-1024 region. Because the
+sweep varied one parameter at a time, it does not test interactions between
+parameters and should be checked on the other team regions before selecting a
+dataset-wide configuration.
 
 ## 8. Outputs to preserve
 
@@ -519,7 +503,7 @@ team regions before selecting a dataset-wide configuration.
 Use the following distinctive name for the mentor-facing ground-truth archive:
 
 ```text
-Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
+Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v2_20261207.tar.gz
 ```
 
 The name records the lab dataset, signal, crop origin, crop size, frame range,
@@ -535,55 +519,27 @@ README.md                    # dataset and subset description
 ground_truth_manifest.json   # export provenance and counts
 ```
 
-Upload the archive and its checksum file together:
-
-```text
-external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
-external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256
-```
-
-Approved cluster destination:
+The clean version 2 archive was created and verified in the approved cluster
+storage location:
 
 ```text
 ${APPROVED_SHARED_CLUSTER_ROOT}/annotated/
 ```
 
-Upload status: the archive and checksum file were uploaded to this directory
-on December 7, 2026. Checksum verification remains the final transfer check.
-
-The internal value of `APPROVED_SHARED_CLUSTER_ROOT` is intentionally omitted
-from the repository. Obtain it through the project team's approved private
-channel and set it locally before running the commands below. Do not commit its
-value.
-
-Create the destination and upload from the local repository root:
-
-```bash
-export APPROVED_SHARED_CLUSTER_ROOT="<path supplied internally>"
-
-ssh fe.ds "mkdir -p '${APPROVED_SHARED_CLUSTER_ROOT}/annotated'"
-
-scp \
-  external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz \
-  external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256 \
-  "fe.ds:${APPROVED_SHARED_CLUSTER_ROOT}/annotated/"
-```
-
-After transfer, verify it from the destination directory with:
-
-```bash
-ssh fe.ds \
-  "cd '${APPROVED_SHARED_CLUSTER_ROOT}/annotated' && \
-   sha256sum -c Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz.sha256"
-```
-
 Expected SHA-256:
 
 ```text
-9f09a58ed130c6c2b28bcd40bfcfca313134f1a1747a3f87ed7f605031e3d71d
+529e3f593f76081c35d6a39c6a76296d13af32c5a95344f8cf8a84482949c7c2
 ```
 
-Keep these ignored local artifacts:
+Version 2 differs from version 1 only by removing macOS AppleDouble metadata
+files. These files were not annotation data, but their `.tif` suffix caused
+the evaluator to double-count the reference masks. The archive was checked to
+contain no `._*` or `__MACOSX` entries. The internal value of
+`APPROVED_SHARED_CLUSTER_ROOT` remains intentionally omitted from Git.
+
+Keep these ignored local working artifacts. They are not substitutes for the
+Git-tracked sweep record linked above:
 
 ```text
 external/data/cropped_movies_frame0_19/runner_input/        # fixed raw crop
@@ -596,9 +552,7 @@ external/annotations/cls-loose-colony/manual_tracking_corrections.csv
 external/annotations/cls-loose-colony/manual_segmentation_exclusions.csv
 external/runs/cls-frames0-19-ultrack-maxdist40-current/      # comparison run
 external/runs/cls-frames0-19-parameter-sweep/                # completed OFAT sweep
-external/runs/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_v1_20261207.tar.gz
 external/ctc/cls-loose-colony-final-maxdist40/              # final GT, result, records, and scores
-external/ctc/Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v1_20261206.tar.gz
 ```
 
 Preserve the automated seed separately from all manual corrections. Do not
@@ -614,16 +568,15 @@ Completed:
 - six confirmed division events included in the CTC lineage;
 - 20 out-of-scope objects excluded with an audit record;
 - all 1,603 retained instances assigned to tracks;
-- fresh `max_distance=40` comparison run; and
+- fresh `max_distance=40` comparison run;
 - final lineage-aware CTC export and evaluation;
-- completed Ultrack parameter sweep; and
-- parameter-sweep archive and checksum uploaded and verified on the cluster;
-  and
-- final ground-truth archive and checksum uploaded to the approved cluster
-  directory.
+- completed authoritative cluster Ultrack parameter sweep;
+- Git-tracked parameter-sweep provenance and score record;
+- tracking job IDs, scheduler summaries, commands, and hardware recorded;
+- clean version 2 ground-truth archive and checksum stored on the cluster; and
+- all nine cluster results passed CTC validation.
 
 Remaining project-level follow-up:
 
-- verify the uploaded archive checksum on the cluster;
 - obtain a final second-person spot check if requested; and
 - compare the region-level recommendation with the other team regions.

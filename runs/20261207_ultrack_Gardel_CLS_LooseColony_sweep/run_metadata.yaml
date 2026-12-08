@@ -1,0 +1,174 @@
+record_type: parameter_sweep
+status: complete
+authoritative_execution: cluster
+run_date: "2026-12-07"
+method: precomputed-cellpose-labels-ultrack
+dataset: Gardel_CLS_LooseColony_H2B
+source_movie: MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif
+sequence: "01"
+
+subset:
+  region_id: x2048_y0320_1024x1024_t000-019
+  crop_origin_xy_pixels: [2048, 320]
+  crop_size_yx_pixels: [1024, 1024]
+  frames: "000-019"
+  frame_count: 20
+
+ground_truth:
+  archive: Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_GT_v2_20261207.tar.gz
+  archive_sha256: 529e3f593f76081c35d6a39c6a76296d13af32c5a95344f8cf8a84482949c7c2
+  format: CTC 01_GT with complete SEG and TRA masks
+  note: >-
+    Version 2 removes macOS AppleDouble metadata files from the package.
+    Those files caused py-ctcmetrics to count 40 TRA TIFF files instead of
+    the 20 reference masks. No annotation pixels or lineage records changed.
+
+experiment_design:
+  type: one-factor-at-a-time
+  baseline:
+    power: 4.0
+    disappear_weight: -0.001
+    max_distance: 40.0
+    min_area: 100
+  segmentation_input: >-
+    All nine cluster runs reused the same 20 Cellpose instance-label images.
+    Cellpose inference was not rerun, so the comparison isolates Ultrack
+    parameter changes.
+  fixed_ultrack_settings:
+    contour_sigma: 4.0
+    segmentation_workers: 4
+    linking_workers: 1
+    solver: GUROBI
+    solver_threads: 4
+
+runs:
+  - id: baseline-max-distance-40
+    power: 4.0
+    disappear_weight: -0.001
+    max_distance: 40.0
+    min_area: 100
+    tracks: 204
+  - id: power-2
+    power: 2.0
+    disappear_weight: -0.001
+    max_distance: 40.0
+    min_area: 100
+    tracks: 247
+  - id: power-6
+    power: 6.0
+    disappear_weight: -0.001
+    max_distance: 40.0
+    min_area: 100
+    tracks: 171
+  - id: disappear-m0p0001
+    power: 4.0
+    disappear_weight: -0.0001
+    max_distance: 40.0
+    min_area: 100
+    tracks: 213
+  - id: disappear-m0p01
+    power: 4.0
+    disappear_weight: -0.01
+    max_distance: 40.0
+    min_area: 100
+    tracks: 180
+  - id: max-distance-60
+    power: 4.0
+    disappear_weight: -0.001
+    max_distance: 60.0
+    min_area: 100
+    tracks: 176
+  - id: max-distance-80
+    power: 4.0
+    disappear_weight: -0.001
+    max_distance: 80.0
+    min_area: 100
+    tracks: 171
+  - id: min-area-50
+    power: 4.0
+    disappear_weight: -0.001
+    max_distance: 40.0
+    min_area: 50
+    tracks: 207
+  - id: min-area-200
+    power: 4.0
+    disappear_weight: -0.001
+    max_distance: 40.0
+    min_area: 200
+    tracks: 204
+
+source_state:
+  execution_commit: 1864aba1667216e22993175291a77d243df20722
+  job_scripts_commit: 8a754ca
+  note: >-
+    The sweep executed from commit 1864aba with the two Slurm scripts present
+    in the working tree. The scripts were committed immediately afterward as
+    8a754ca without changing the recorded experiment design.
+  tracking_script: scripts/ultrack/run_2d_benchmark.py
+  evaluation_script: scripts/ultrack/evaluate_ctc_result.py
+  slurm_scripts:
+    - jobs/ultrack_cls_loosecolony_x2048_y0320_1024x1024_t000-019_sweep.sbatch
+    - jobs/ultrack_cls_loosecolony_x2048_y0320_1024x1024_t000-019_evaluate.sbatch
+
+execution:
+  platform: DSI Slurm cluster
+  output_directory_name: Gardel_CLS_LooseColony_H2B_x2048_y0320_1024x1024_t000-019_UltrackSweep_cluster_v1_20261207
+  storage: approved access-controlled cluster storage
+  tracking_job:
+    job_id: 2366742
+    type: Slurm array 0-8, limited to one concurrent task
+    partition: general
+    requested_per_task: 4 CPUs, 16 GB memory, 2 hours
+    nodes: [j002-ds, h001]
+    max_rss_kb_range: [3749564, 4608988]
+    scheduler_state: FAILED
+    output_state: complete
+    explanation: >-
+      Every array task completed Ultrack and wrote run_report.json plus a
+      complete 01_RES. Each task then exited with code 1 during evaluation
+      because the v1 ground-truth archive contained 20 extra macOS metadata
+      TIFF files. The tracking outputs were retained and not rerun.
+  evaluation_recovery_job:
+    job_id: 2366900
+    partition: general
+    node: h001
+    requested: 4 CPUs, 8 GB memory, 30 minutes
+    elapsed: "00:03:09"
+    max_rss_kb: 240000
+    scheduler_state: COMPLETED
+    exit_code: "0:0"
+    result: All nine results passed CTC validation.
+
+environments:
+  tracking:
+    recipe: environments/ultrack.yaml
+    name: cell-tracking-ultrack
+    python: "3.12.15"
+    ultrack: "0.8.0"
+    numpy: "2.5.4"
+    gurobipy: "13.0.3"
+  evaluation:
+    recipe: environments/ctc-evaluation.yaml
+    name: cell-tracking-ctc-evaluation
+    python: "3.12"
+    py_ctcmetrics: "1.3.3"
+
+submission_commands:
+  tracking: >-
+    sbatch --parsable --export=ALL
+    --output="$RAW_LOG_DIR/%x_%A_%a.out"
+    --error="$RAW_LOG_DIR/%x_%A_%a.err"
+    jobs/ultrack_cls_loosecolony_x2048_y0320_1024x1024_t000-019_sweep.sbatch
+  evaluation_recovery: >-
+    sbatch --parsable --export=ALL
+    --output="$RAW_LOG_DIR/cls_x2048_eval_%j.out"
+    --error="$RAW_LOG_DIR/cls_x2048_eval_%j.err"
+    jobs/ultrack_cls_loosecolony_x2048_y0320_1024x1024_t000-019_evaluate.sbatch
+
+evaluation:
+  implementation: py-ctcmetrics
+  version: "1.3.3"
+  metrics: [DET, SEG, TRA, AOGM, OP_CTB]
+  complete_sequence: true
+  valid_ctc_format_runs: 9
+  scores: scores.md
