@@ -1,0 +1,332 @@
+Tracking with max_distance=40 into /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_40
+Converting labels to contours:   0%|          | 0/20 [00:00<?, ?it/s]Converting labels to contours:  15%|█▌        | 3/20 [00:00<00:00, 26.73it/s]Converting labels to contours:  35%|███▌      | 7/20 [00:00<00:00, 28.88it/s]Converting labels to contours:  55%|█████▌    | 11/20 [00:00<00:00, 29.42it/s]Converting labels to contours:  70%|███████   | 14/20 [00:00<00:00, 29.56it/s]Converting labels to contours:  85%|████████▌ | 17/20 [00:00<00:00, 29.53it/s]Converting labels to contours: 100%|██████████| 20/20 [00:00<00:00, 29.54it/s]Converting labels to contours: 100%|██████████| 20/20 [00:00<00:00, 29.31it/s]
+Adding nodes to database:   0%|          | 0/20 [00:00<?, ?it/s]Adding nodes to database:   5%|▌         | 1/20 [00:02<00:45,  2.37s/it]Adding nodes to database:  10%|█         | 2/20 [00:04<00:39,  2.19s/it]Adding nodes to database:  15%|█▌        | 3/20 [00:06<00:35,  2.10s/it]Adding nodes to database:  20%|██        | 4/20 [00:08<00:32,  2.02s/it]Adding nodes to database:  25%|██▌       | 5/20 [00:10<00:29,  1.95s/it]Adding nodes to database:  30%|███       | 6/20 [00:12<00:31,  2.23s/it]Adding nodes to database:  35%|███▌      | 7/20 [00:14<00:27,  2.11s/it]Adding nodes to database:  40%|████      | 8/20 [00:17<00:28,  2.38s/it]Adding nodes to database:  45%|████▌     | 9/20 [00:21<00:30,  2.81s/it]Adding nodes to database:  50%|█████     | 10/20 [00:24<00:27,  2.74s/it]Adding nodes to database:  55%|█████▌    | 11/20 [00:27<00:25,  2.88s/it]Adding nodes to database:  60%|██████    | 12/20 [00:30<00:23,  2.97s/it]Adding nodes to database:  65%|██████▌   | 13/20 [00:33<00:20,  2.93s/it]Adding nodes to database:  70%|███████   | 14/20 [00:35<00:16,  2.80s/it]Adding nodes to database:  75%|███████▌  | 15/20 [00:39<00:15,  3.00s/it]Adding nodes to database:  80%|████████  | 16/20 [00:42<00:12,  3.16s/it]Adding nodes to database:  85%|████████▌ | 17/20 [00:45<00:08,  2.98s/it]Adding nodes to database:  90%|█████████ | 18/20 [00:50<00:07,  3.75s/it]Adding nodes to database:  95%|█████████▌| 19/20 [00:55<00:04,  4.05s/it]Adding nodes to database: 100%|██████████| 20/20 [00:59<00:00,  4.10s/it]Adding nodes to database: 100%|██████████| 20/20 [00:59<00:00,  2.99s/it]
+Linking nodes.:   0%|          | 0/19 [00:00<?, ?it/s]Linking nodes.:   5%|▌         | 1/19 [00:01<00:34,  1.90s/it]Linking nodes.:  11%|█         | 2/19 [00:02<00:15,  1.12it/s]Linking nodes.:  16%|█▌        | 3/19 [00:02<00:08,  1.86it/s]Linking nodes.:  26%|██▋       | 5/19 [00:02<00:03,  3.62it/s]Linking nodes.:  37%|███▋      | 7/19 [00:02<00:02,  5.48it/s]Linking nodes.:  47%|████▋     | 9/19 [00:02<00:01,  7.42it/s]Linking nodes.:  58%|█████▊    | 11/19 [00:02<00:00,  9.09it/s]Linking nodes.:  68%|██████▊   | 13/19 [00:02<00:00, 10.66it/s]Linking nodes.:  79%|███████▉  | 15/19 [00:03<00:00, 11.36it/s]Linking nodes.:  89%|████████▉ | 17/19 [00:03<00:00, 12.51it/s]Linking nodes.: 100%|██████████| 19/19 [00:03<00:00, 12.96it/s]Linking nodes.: 100%|██████████| 19/19 [00:03<00:00,  5.79it/s]
+WARNING:ultrack.core.solve.solver.mip_solver:Gurobi environment could not be loaded, check your license.
+Using Coin-OR Branch and Cut solver
+WARNING:ultrack.core.solve.solver.mip_solver:Using CBC solver. Consider installing Gurobi for significantly better performance.
+WARNING:ultrack.core.solve.solver.mip_solver:To install Gurobi, follow the instructions at https://support.gurobi.com/hc/en-us/articles/360044290292-How-do-I-install-Gurobi-for-Python-
+WARNING:ultrack.core.solve.solver.mip_solver:It is free for academic use. See https://www.gurobi.com/academia/academic-program-and-licenses/
+Solving ILP batch 0
+  solver window [0, 19], commit [0, 19], left_anchored=False, right_anchored=False
+Constructing ILP ...
+Solving ILP ...
+
+▶ Problem loading
+
+  |Rows| = 2387   |Cols| = 3718   |NZ| = 6757
+  Variables: 3718 binary, 0 integer, 0 continuous
+
+  Coefficient ranges:
+    Matrix  ∈ [         1,       1]   κ ≈          1
+    Cost    ∈ [3.0704e-07, 0.51103]   κ ≈ 1.6644e+06
+    Bounds  ∈ [         1,       1]   κ ≈          1
+    RHS     ∈ [         1,       1]   κ ≈          1
+
+✔ Problem loaded — 2387 rows, 3718 cols, 6757 NZ, 3718 integer
+
+▶ Non-default parameters
+
+  seconds  1e+08 → 36000
+  allowableGap  1e-06 → 1e-10
+  ratioGap  0.0001 → 0.001
+  threads  0 → 32
+  lpTimeFreq  5 → 0
+
+▶ Root LP relaxation
+
+  Bound tightening: 0 bounds tightened (0 fixed) in 0.000 s.
+  Clique strengthening: 231 extended, 231 dominated (0.00s)
+  Coefficient strengthening: no changes (0.00s)
+  Row reductions: no changes (0.00s)
+
+▶ Preprocessing
+
+   Pass   Fixed Tightened Strengthened  Subst Time(s)
+  ───── ─────── ───────── ──────────── ────── ───────
+      1       0         0            1      0   0.040
+
+  Processed model: 1674 rows, 2921 cols, 5112 NZ
+                   2921 integer (2921 binary)
+
+  Conflict graph: built in 0.00s, density 0.031%
+  Clique strengthening: extended 0, dominated 0
+
+✔ Preprocessing complete — Time: 0.030s
+
+▶ Root node heuristics
+
+  Heuristic                Status              BestSol  Time(s)
+  ──────────────────────── ──────────── ────────────── ────────
+  FeasibilityJump          no solution                    0.000
+
+▶ Feasibility pump (100 fractional, suminf 50)
+
+  Round   Pass   Fractional       Suminf Status                BestSol  Time(s)
+  ───── ────── ──────────── ──────────── ────────────── ────────────── ────────
+      1      1           41      20.5000 converging                       0.066
+      1      2           41      20.5000 not converging                   0.068
+      1      3            6       3.0000 converging                       0.070
+      1      4            6       3.0000 not converging                   0.071
+      1      5            4       2.0000 converging                       0.073
+      1      6            3       1.5000 converging                       0.075
+      1      7            0       0.0000 converging                       0.077
+ ★    2      8           44      20.3259 solution              21.3708    0.096
+      2      9           40      17.4889 oscillating                      0.099
+      2     10           38      16.4889 oscillating                      0.101
+      2     37           10       3.9989 no solution                      0.175
+
+✔ Feasibility pump — best 21.3753 in 0.127s (2 rounds, 37 passes)
+
+✔ Root node heuristics — best 21.3753 in 0.128s
+
+✔ Optimal — Obj: 21.3753   Bound: 21.3753   Gap: 0.00%   Nodes: 0   Iters: 0   Time: 0.330s
+  Strong branching: 0 calls, 0 iters, 0 nodes fathomed, 0 vars fixed
+  Max depth: 0   Vars fixed on cost: 0   Fathoming: 0 times, 0 nodes, 0 iters
+
+▶ Postprocessing ... ✔ done in 0.00264s
+
+Result - Optimal solution found (within gap tolerance)
+Objective value:                21.375282239
+Upper bound:                    21.381
+Gap:                            -0.000267359
+Enumerated nodes:               0
+Total iterations:               0
+Total time (CPU seconds):       0.263269
+Total time (Wallclock seconds): 0.340595
+Saving solution ...
+Done!
+Exporting segmentation masks:   0%|          | 0/20 [00:00<?, ?it/s]Exporting segmentation masks:  15%|█▌        | 3/20 [00:00<00:00, 23.40it/s]Exporting segmentation masks:  30%|███       | 6/20 [00:00<00:00, 24.23it/s]Exporting segmentation masks:  45%|████▌     | 9/20 [00:00<00:00, 26.31it/s]Exporting segmentation masks:  60%|██████    | 12/20 [00:00<00:00, 27.16it/s]Exporting segmentation masks:  75%|███████▌  | 15/20 [00:00<00:00, 25.26it/s]Exporting segmentation masks:  90%|█████████ | 18/20 [00:00<00:00, 26.67it/s]Exporting segmentation masks: 100%|██████████| 20/20 [00:00<00:00, 26.04it/s]
+Tracking with max_distance=60 into /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_60
+Converting labels to contours:   0%|          | 0/20 [00:00<?, ?it/s]Converting labels to contours:  20%|██        | 4/20 [00:00<00:00, 32.20it/s]Converting labels to contours:  40%|████      | 8/20 [00:00<00:00, 33.64it/s]Converting labels to contours:  60%|██████    | 12/20 [00:00<00:00, 33.76it/s]Converting labels to contours:  80%|████████  | 16/20 [00:00<00:00, 33.99it/s]Converting labels to contours: 100%|██████████| 20/20 [00:00<00:00, 34.24it/s]Converting labels to contours: 100%|██████████| 20/20 [00:00<00:00, 33.94it/s]
+Adding nodes to database:   0%|          | 0/20 [00:00<?, ?it/s]Adding nodes to database:   5%|▌         | 1/20 [00:01<00:21,  1.12s/it]Adding nodes to database:  10%|█         | 2/20 [00:02<00:23,  1.33s/it]Adding nodes to database:  15%|█▌        | 3/20 [00:06<00:44,  2.61s/it]Adding nodes to database:  20%|██        | 4/20 [00:08<00:38,  2.39s/it]Adding nodes to database:  25%|██▌       | 5/20 [00:12<00:45,  3.03s/it]Adding nodes to database:  30%|███       | 6/20 [00:15<00:40,  2.86s/it]Adding nodes to database:  35%|███▌      | 7/20 [00:17<00:33,  2.55s/it]Adding nodes to database:  40%|████      | 8/20 [00:19<00:30,  2.54s/it]Adding nodes to database:  45%|████▌     | 9/20 [00:23<00:31,  2.85s/it]Adding nodes to database:  50%|█████     | 10/20 [00:26<00:28,  2.87s/it]Adding nodes to database:  55%|█████▌    | 11/20 [00:29<00:27,  3.05s/it]Adding nodes to database:  60%|██████    | 12/20 [00:32<00:23,  2.89s/it]Adding nodes to database:  65%|██████▌   | 13/20 [00:35<00:21,  3.00s/it]Adding nodes to database:  70%|███████   | 14/20 [00:39<00:19,  3.23s/it]Adding nodes to database:  75%|███████▌  | 15/20 [00:44<00:19,  3.87s/it]Adding nodes to database:  80%|████████  | 16/20 [00:47<00:14,  3.64s/it]Adding nodes to database:  85%|████████▌ | 17/20 [00:50<00:10,  3.46s/it]Adding nodes to database:  90%|█████████ | 18/20 [00:53<00:06,  3.30s/it]Adding nodes to database:  95%|█████████▌| 19/20 [00:57<00:03,  3.38s/it]Adding nodes to database: 100%|██████████| 20/20 [01:01<00:00,  3.59s/it]Adding nodes to database: 100%|██████████| 20/20 [01:01<00:00,  3.07s/it]
+Linking nodes.:   0%|          | 0/19 [00:00<?, ?it/s]Linking nodes.:  11%|█         | 2/19 [00:00<00:00, 17.07it/s]Linking nodes.:  21%|██        | 4/19 [00:00<00:00, 18.04it/s]Linking nodes.:  32%|███▏      | 6/19 [00:00<00:00, 18.71it/s]Linking nodes.:  42%|████▏     | 8/19 [00:00<00:00, 18.20it/s]Linking nodes.:  53%|█████▎    | 10/19 [00:00<00:00, 18.28it/s]Linking nodes.:  63%|██████▎   | 12/19 [00:00<00:00, 17.56it/s]Linking nodes.:  74%|███████▎  | 14/19 [00:00<00:00, 16.88it/s]Linking nodes.:  84%|████████▍ | 16/19 [00:00<00:00, 16.55it/s]Linking nodes.:  95%|█████████▍| 18/19 [00:01<00:00, 16.74it/s]Linking nodes.: 100%|██████████| 19/19 [00:01<00:00, 17.18it/s]
+WARNING:ultrack.core.solve.solver.mip_solver:Gurobi environment could not be loaded, check your license.
+Using Coin-OR Branch and Cut solver
+WARNING:ultrack.core.solve.solver.mip_solver:Using CBC solver. Consider installing Gurobi for significantly better performance.
+WARNING:ultrack.core.solve.solver.mip_solver:To install Gurobi, follow the instructions at https://support.gurobi.com/hc/en-us/articles/360044290292-How-do-I-install-Gurobi-for-Python-
+WARNING:ultrack.core.solve.solver.mip_solver:It is free for academic use. See https://www.gurobi.com/academia/academic-program-and-licenses/
+Solving ILP batch 0
+  solver window [0, 19], commit [0, 19], left_anchored=False, right_anchored=False
+Constructing ILP ...
+Solving ILP ...
+
+▶ Problem loading
+
+  |Rows| = 2387   |Cols| = 4049   |NZ| = 7419
+  Variables: 4049 binary, 0 integer, 0 continuous
+
+  Coefficient ranges:
+    Matrix  ∈ [         1,       1]   κ ≈          1
+    Cost    ∈ [4.1745e-16, 0.51103]   κ ≈ 1.2242e+15
+    Bounds  ∈ [         1,       1]   κ ≈          1
+    RHS     ∈ [         1,       1]   κ ≈          1
+
+✔ Problem loaded — 2387 rows, 4049 cols, 7419 NZ, 4049 integer
+
+▶ Non-default parameters
+
+  seconds  1e+08 → 36000
+  allowableGap  1e-06 → 1e-10
+  ratioGap  0.0001 → 0.001
+  threads  0 → 32
+  lpTimeFreq  5 → 0
+
+▶ Root LP relaxation
+
+  Bound tightening: 0 bounds tightened (0 fixed) in 0.000 s.
+  Clique strengthening: 74 extended, 74 dominated (0.00s)
+  Coefficient strengthening: no changes (0.00s)
+  Row reductions: no changes (0.00s)
+
+▶ Preprocessing
+
+
+  Processed model: 2164 rows, 3820 cols, 6910 NZ
+                   3820 integer (3820 binary)
+
+  Conflict graph: built in 0.00s, density 0.025%
+  Clique strengthening: extended 0, dominated 0
+
+✔ Preprocessing complete — Time: 0.021s
+
+▶ Root node heuristics
+
+  Heuristic                Status              BestSol  Time(s)
+  ──────────────────────── ──────────── ────────────── ────────
+  FeasibilityJump          no solution                    0.000
+
+▶ Feasibility pump (17 fractional, suminf 8.5)
+
+  Round   Pass   Fractional       Suminf Status                BestSol  Time(s)
+  ───── ────── ──────────── ──────────── ────────────── ────────────── ────────
+      1      1            6       3.0000 converging                       0.052
+      1      2            6       3.0000 not converging                   0.054
+      1      3            0       0.0000 converging                       0.057
+ ★    2      4           13       5.4062 b&b solution          21.6944    0.084
+      2      5           10       3.9062 oscillating                      0.087
+      2      6            6       3.0000 oscillating                      0.093
+      2      7            6       3.0000 oscillating                      0.095
+      2      8            6       3.0000 oscillating                      0.097
+      2      9            6       3.0000 oscillating                      0.098
+      2     10            6       3.0000 oscillating                      0.099
+      2     33           11       4.8288 no solution                      0.159
+
+✔ Feasibility pump — best 21.6944 in 0.125s (2 rounds, 33 passes)
+
+✔ Root node heuristics — best 21.6944 in 0.125s
+
+✔ Optimal — Obj: 21.6944   Bound: 21.6944   Gap: 0.00%   Nodes: 0   Iters: 0   Time: 0.330s
+  Strong branching: 0 calls, 0 iters, 0 nodes fathomed, 0 vars fixed
+  Max depth: 0   Vars fixed on cost: 0   Fathoming: 0 times, 0 nodes, 0 iters
+
+▶ Postprocessing ... ✔ done in 0.00198s
+
+Result - Optimal solution found (within gap tolerance)
+Objective value:                21.6944343155
+Upper bound:                    21.7002
+Gap:                            -0.000267428
+Enumerated nodes:               0
+Total iterations:               0
+Total time (CPU seconds):       0.287851
+Total time (Wallclock seconds): 0.335186
+Saving solution ...
+Done!
+Exporting segmentation masks:   0%|          | 0/20 [00:00<?, ?it/s]Exporting segmentation masks:  20%|██        | 4/20 [00:00<00:00, 31.49it/s]Exporting segmentation masks:  40%|████      | 8/20 [00:00<00:00, 33.30it/s]Exporting segmentation masks:  60%|██████    | 12/20 [00:00<00:00, 32.58it/s]Exporting segmentation masks:  80%|████████  | 16/20 [00:00<00:00, 30.98it/s]Exporting segmentation masks: 100%|██████████| 20/20 [00:00<00:00, 23.44it/s]Exporting segmentation masks: 100%|██████████| 20/20 [00:00<00:00, 26.61it/s]
+Tracking with max_distance=80 into /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_80
+Converting labels to contours:   0%|          | 0/20 [00:00<?, ?it/s]Converting labels to contours:  20%|██        | 4/20 [00:00<00:00, 34.16it/s]Converting labels to contours:  40%|████      | 8/20 [00:00<00:00, 35.14it/s]Converting labels to contours:  60%|██████    | 12/20 [00:00<00:00, 34.89it/s]Converting labels to contours:  80%|████████  | 16/20 [00:00<00:00, 34.92it/s]Converting labels to contours: 100%|██████████| 20/20 [00:00<00:00, 35.03it/s]Converting labels to contours: 100%|██████████| 20/20 [00:00<00:00, 34.94it/s]
+Adding nodes to database:   0%|          | 0/20 [00:00<?, ?it/s]Adding nodes to database:   5%|▌         | 1/20 [00:01<00:24,  1.29s/it]Adding nodes to database:  10%|█         | 2/20 [00:02<00:27,  1.52s/it]Adding nodes to database:  15%|█▌        | 3/20 [00:04<00:28,  1.67s/it]Adding nodes to database:  20%|██        | 4/20 [00:08<00:37,  2.35s/it]Adding nodes to database:  25%|██▌       | 5/20 [00:11<00:40,  2.70s/it]Adding nodes to database:  30%|███       | 6/20 [00:13<00:35,  2.53s/it]Adding nodes to database:  35%|███▌      | 7/20 [00:16<00:32,  2.48s/it]Adding nodes to database:  40%|████      | 8/20 [00:18<00:29,  2.50s/it]Adding nodes to database:  45%|████▌     | 9/20 [00:21<00:28,  2.60s/it]Adding nodes to database:  50%|█████     | 10/20 [00:23<00:24,  2.48s/it]Adding nodes to database:  55%|█████▌    | 11/20 [00:26<00:23,  2.58s/it]Adding nodes to database:  60%|██████    | 12/20 [00:29<00:21,  2.69s/it]Adding nodes to database:  65%|██████▌   | 13/20 [00:33<00:20,  2.97s/it]Adding nodes to database:  70%|███████   | 14/20 [00:35<00:17,  2.91s/it]Adding nodes to database:  75%|███████▌  | 15/20 [00:38<00:13,  2.74s/it]Adding nodes to database:  80%|████████  | 16/20 [00:41<00:11,  2.85s/it]Adding nodes to database:  85%|████████▌ | 17/20 [00:43<00:08,  2.79s/it]Adding nodes to database:  90%|█████████ | 18/20 [00:48<00:06,  3.45s/it]Adding nodes to database:  95%|█████████▌| 19/20 [00:52<00:03,  3.60s/it]Adding nodes to database: 100%|██████████| 20/20 [00:57<00:00,  3.92s/it]Adding nodes to database: 100%|██████████| 20/20 [00:57<00:00,  2.88s/it]
+Linking nodes.:   0%|          | 0/19 [00:00<?, ?it/s]Linking nodes.:   5%|▌         | 1/19 [00:00<00:09,  1.93it/s]Linking nodes.:  11%|█         | 2/19 [00:00<00:05,  3.35it/s]Linking nodes.:  21%|██        | 4/19 [00:00<00:02,  6.73it/s]Linking nodes.:  32%|███▏      | 6/19 [00:01<00:02,  6.34it/s]Linking nodes.:  42%|████▏     | 8/19 [00:01<00:01,  7.85it/s]Linking nodes.:  47%|████▋     | 9/19 [00:01<00:02,  4.42it/s]Linking nodes.:  53%|█████▎    | 10/19 [00:02<00:01,  4.59it/s]Linking nodes.:  58%|█████▊    | 11/19 [00:02<00:01,  5.05it/s]Linking nodes.:  68%|██████▊   | 13/19 [00:02<00:00,  6.99it/s]Linking nodes.:  79%|███████▉  | 15/19 [00:02<00:00,  8.39it/s]Linking nodes.:  89%|████████▉ | 17/19 [00:02<00:00,  9.90it/s]Linking nodes.: 100%|██████████| 19/19 [00:02<00:00, 10.41it/s]Linking nodes.: 100%|██████████| 19/19 [00:02<00:00,  6.82it/s]
+WARNING:ultrack.core.solve.solver.mip_solver:Gurobi environment could not be loaded, check your license.
+Using Coin-OR Branch and Cut solver
+WARNING:ultrack.core.solve.solver.mip_solver:Using CBC solver. Consider installing Gurobi for significantly better performance.
+WARNING:ultrack.core.solve.solver.mip_solver:To install Gurobi, follow the instructions at https://support.gurobi.com/hc/en-us/articles/360044290292-How-do-I-install-Gurobi-for-Python-
+WARNING:ultrack.core.solve.solver.mip_solver:It is free for academic use. See https://www.gurobi.com/academia/academic-program-and-licenses/
+Solving ILP batch 0
+  solver window [0, 19], commit [0, 19], left_anchored=False, right_anchored=False
+Constructing ILP ...
+Solving ILP ...
+
+▶ Problem loading
+
+  |Rows| = 2387   |Cols| = 4349   |NZ| = 8019
+  Variables: 4349 binary, 0 integer, 0 continuous
+
+  Coefficient ranges:
+    Matrix  ∈ [         1,       1]   κ ≈          1
+    Cost    ∈ [1.5824e-16, 0.51103]   κ ≈ 3.2294e+15
+    Bounds  ∈ [         1,       1]   κ ≈          1
+    RHS     ∈ [         1,       1]   κ ≈          1
+
+✔ Problem loaded — 2387 rows, 4349 cols, 8019 NZ, 4349 integer
+
+▶ Non-default parameters
+
+  seconds  1e+08 → 36000
+  allowableGap  1e-06 → 1e-10
+  ratioGap  0.0001 → 0.001
+  threads  0 → 32
+  lpTimeFreq  5 → 0
+
+▶ Root LP relaxation
+
+  Bound tightening: 0 bounds tightened (0 fixed) in 0.000 s.
+  Clique strengthening: 56 extended, 56 dominated (0.00s)
+  Coefficient strengthening: no changes (0.00s)
+  Row reductions: no changes (0.00s)
+
+▶ Preprocessing
+
+
+  Processed model: 2230 rows, 4188 cols, 7660 NZ
+                   4188 integer (4188 binary)
+
+  Conflict graph: built in 0.00s, density 0.025%
+  Clique strengthening: extended 0, dominated 0
+
+✔ Preprocessing complete — Time: 0.024s
+
+▶ Root node heuristics
+
+  Heuristic                Status              BestSol  Time(s)
+  ──────────────────────── ──────────── ────────────── ────────
+  FeasibilityJump          no solution                    0.000
+
+▶ Feasibility pump (52 fractional, suminf 26)
+
+  Round   Pass   Fractional       Suminf Status                BestSol  Time(s)
+  ───── ────── ──────────── ──────────── ────────────── ────────────── ────────
+      1      1           33      15.3750 converging                       0.060
+      1      2           33      15.3750 not converging                   0.063
+      1      3            9       4.5000 converging                       0.066
+      1      4            9       4.5000 not converging                   0.069
+      1      5            6       3.0000 converging                       0.072
+      1      6            6       3.0000 not converging                   0.074
+      1      7            6       3.0000 not converging                   0.077
+      1      8           35      16.7500 oscillating                      0.083
+      1      9           17       8.5000 oscillating                      0.088
+      1     10           17       8.5000 oscillating                      0.090
+ ★    2     20           38      17.1217 b&b solution          21.7217    0.156
+      2     49           12       5.0070 no solution                      0.238
+
+✔ Feasibility pump — best 21.7217 in 0.201s (2 rounds, 49 passes)
+
+✔ Root node heuristics — best 21.7217 in 0.202s
+
+✔ Optimal — Obj: 21.7217   Bound: 21.7217   Gap: 0.00%   Nodes: 0   Iters: 0   Time: 0.420s
+  Strong branching: 0 calls, 0 iters, 0 nodes fathomed, 0 vars fixed
+  Max depth: 0   Vars fixed on cost: 0   Fathoming: 0 times, 0 nodes, 0 iters
+
+▶ Postprocessing ... ✔ done in 0.00218s
+
+Result - Optimal solution found (within gap tolerance)
+Objective value:                21.721741458
+Upper bound:                    21.7295
+Gap:                            -0.000356176
+Enumerated nodes:               0
+Total iterations:               0
+Total time (CPU seconds):       0.389951
+Total time (Wallclock seconds): 0.421568
+Saving solution ...
+Done!
+Exporting segmentation masks:   0%|          | 0/20 [00:00<?, ?it/s]Exporting segmentation masks:  10%|█         | 2/20 [00:00<00:01, 17.29it/s]Exporting segmentation masks:  25%|██▌       | 5/20 [00:00<00:00, 22.61it/s]Exporting segmentation masks:  40%|████      | 8/20 [00:00<00:00, 22.06it/s]Exporting segmentation masks:  55%|█████▌    | 11/20 [00:00<00:00, 22.73it/s]Exporting segmentation masks:  70%|███████   | 14/20 [00:00<00:00, 21.76it/s]Exporting segmentation masks:  85%|████████▌ | 17/20 [00:00<00:00, 22.62it/s]Exporting segmentation masks: 100%|██████████| 20/20 [00:00<00:00, 22.29it/s]Exporting segmentation masks: 100%|██████████| 20/20 [00:00<00:00, 22.12it/s]
+Saved /home/slwhitney/ctc_eval/max-distance-sweep/sweep_runs.json
+ /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_40/01_RESEvaluate sequence:  /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_40/01_RES  with ground truth:  /home/slwhitney/ctc_eval/ctc/01_GTwith results:  {'Valid': 1, 'DET': 0.8861788617886179, 'SEG': 0.883480890576429, 'TRA': 0.8630601678271737, 'AOGM': np.float64(1150.5), 'AOGM_0': np.float64(8401.5), 'AOGM_NS': np.int64(0), 'AOGM_FN': np.int64(84), 'AOGM_FP': np.int64(0), 'AOGM_ED': 22, 'AOGM_EA': np.int64(189), 'AOGM_EC': 5, 'OP_CSB': 0.8848298761825235, 'OP_CTB': 0.8732705292018013}  done!
+
+CTC evaluation summary
+  Valid: 1.000000
+  DET: 0.886179
+  SEG: 0.883481
+  TRA: 0.863060
+  OP_CTB: 0.873271
+
+JSON report: /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_40/evaluation/01_RES/ctc_metrics.json
+CSV report: /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_40/evaluation/01_RES/ctc_metrics.csv
+ /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_60/01_RESEvaluate sequence:  /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_60/01_RES  with ground truth:  /home/slwhitney/ctc_eval/ctc/01_GTwith results:  {'Valid': 1, 'DET': 0.9784552845528456, 'SEG': 0.9548871769771584, 'TRA': 0.9666726179848837, 'AOGM': np.float64(280.0), 'AOGM_0': np.float64(8401.5), 'AOGM_NS': np.int64(0), 'AOGM_FN': np.int64(15), 'AOGM_FP': np.int64(9), 'AOGM_ED': 28, 'AOGM_EA': np.int64(50), 'AOGM_EC': 18, 'OP_CSB': 0.966671230765002, 'OP_CTB': 0.9607798974810211}  done!
+
+CTC evaluation summary
+  Valid: 1.000000
+  DET: 0.978455
+  SEG: 0.954887
+  TRA: 0.966673
+  OP_CTB: 0.960780
+
+JSON report: /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_60/evaluation/01_RES/ctc_metrics.json
+CSV report: /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_60/evaluation/01_RES/ctc_metrics.csv
+ /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_80/01_RESEvaluate sequence:  /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_80/01_RES  with ground truth:  /home/slwhitney/ctc_eval/ctc/01_GTwith results:  {'Valid': 1, 'DET': 0.9850948509485095, 'SEG': 0.959859919794616, 'TRA': 0.9750044634886628, 'AOGM': np.float64(210.0), 'AOGM_0': np.float64(8401.5), 'AOGM_NS': np.int64(0), 'AOGM_FN': np.int64(10), 'AOGM_FP': np.int64(10), 'AOGM_ED': 30, 'AOGM_EA': np.int64(30), 'AOGM_EC': 25, 'OP_CSB': 0.9724773853715627, 'OP_CTB': 0.9674321916416394}  done!
+
+CTC evaluation summary
+  Valid: 1.000000
+  DET: 0.985095
+  SEG: 0.959860
+  TRA: 0.975004
+  OP_CTB: 0.967432
+
+JSON report: /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_80/evaluation/01_RES/ctc_metrics.json
+CSV report: /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_80/evaluation/01_RES/ctc_metrics.csv
+ track_count  min_frontier  max_area  min_area  max_distance                 evaluated_at_utc             dataset  sequence                           method                   ground_truth_dir                                                         result_dir  result_mask_count  gold_segmentation_mask_count  num_workers py_ctcmetrics_version  Valid      DET      SEG      TRA   AOGM  AOGM_0  AOGM_NS  AOGM_FN  AOGM_FP  AOGM_ED  AOGM_EA  AOGM_EC   OP_CSB   OP_CTB
+         152           0.5      8000       500          40.0 2026-12-06T22:14:35.220832+00:00 gardel-loose-colony         1 ultrack-cellpose-max_distance_40 /home/slwhitney/ctc_eval/ctc/01_GT /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_40/01_RES                 20                            20            4                 1.3.3      1 0.886179 0.883481 0.863060 1150.5  8401.5        0       84        0       22      189        5 0.884830 0.873271
+         100           0.5      8000       500          60.0 2026-12-06T22:14:40.489262+00:00 gardel-loose-colony         1 ultrack-cellpose-max_distance_60 /home/slwhitney/ctc_eval/ctc/01_GT /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_60/01_RES                 20                            20            4                 1.3.3      1 0.978455 0.954887 0.966673  280.0  8401.5        0       15        9       28       50       18 0.966671 0.960780
+          95           0.5      8000       500          80.0 2026-12-06T22:14:45.475541+00:00 gardel-loose-colony         1 ultrack-cellpose-max_distance_80 /home/slwhitney/ctc_eval/ctc/01_GT /home/slwhitney/ctc_eval/max-distance-sweep/max_distance_80/01_RES                 20                            20            4                 1.3.3      1 0.985095 0.959860 0.975004  210.0  8401.5        0       10       10       30       30       25 0.972477 0.967432
+Saved output/gardel_max_distance_sweep.csv
+Done

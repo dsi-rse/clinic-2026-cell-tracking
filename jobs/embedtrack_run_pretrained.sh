@@ -10,6 +10,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
+set -e
 
 REPO_ROOT=${REPO_ROOT:-$HOME/clinic-2026-cell-tracking}
 CTC_ROOT=${CTC_ROOT:-/net/spaces/clinic/CLS/DSC_CTC/ctc}

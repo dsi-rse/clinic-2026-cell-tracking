@@ -1,0 +1,20 @@
+JobID           State   ExitCode Elapsed  AllocCPUS ReqMem MaxRSS   NodeList
+2366742_0       FAILED  1:0      00:03:25 4         16G            j002-ds
+2366742_0.batch FAILED  1:0      00:03:25 4              4554996K j002-ds
+2366742_1       FAILED  1:0      00:01:17 4         16G            j002-ds
+2366742_1.batch FAILED  1:0      00:01:17 4              3825088K j002-ds
+2366742_2       FAILED  1:0      00:01:31 4         16G            j002-ds
+2366742_2.batch FAILED  1:0      00:01:31 4              3804364K j002-ds
+2366742_3       FAILED  1:0      00:01:31 4         16G            j002-ds
+2366742_3.batch FAILED  1:0      00:01:31 4              3867672K j002-ds
+2366742_4       FAILED  1:0      00:01:07 4         16G            j002-ds
+2366742_4.batch FAILED  1:0      00:01:07 4              3749564K j002-ds
+2366742_5       FAILED  1:0      00:01:19 4         16G            j002-ds
+2366742_5.batch FAILED  1:0      00:01:19 4              3776740K j002-ds
+2366742_6       FAILED  1:0      00:01:12 4         16G            j002-ds
+2366742_6.batch FAILED  1:0      00:01:12 4              3767748K j002-ds
+2366742_7       FAILED  1:0      00:01:35 4         16G            h001
+2366742_7.batch FAILED  1:0      00:01:35 4              4608988K h001
+2366742_8       FAILED  1:0      00:01:15 4         16G            h001
+2366742_8.batch FAILED  1:0      00:01:15 4              3898876K h001
+

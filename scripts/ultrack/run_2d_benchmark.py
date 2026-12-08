@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import time
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
@@ -14,6 +15,7 @@ import tifffile
 from cell_tracking.ctc_io import extract_frame_number
 from cell_tracking.ultrack_2d import (
     load_image_stack,
+    load_label_stack,
     segment_with_cellpose,
     segment_with_stardist,
     segment_with_watershed,
@@ -66,6 +68,38 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Allow reuse of a nonempty output directory.",
     )
+    parser.add_argument(
+        "--max-distance",
+        type=float,
+        default=15.0,
+        help="Maximum centroid distance for linking cells between frames.",
+    )
+    parser.add_argument(
+        "--min-area",
+        type=int,
+        default=100,
+        help="Minimum candidate area retained by Ultrack segmentation.",
+    )
+    parser.add_argument(
+        "--power",
+        type=float,
+        default=4.0,
+        help="Exponent applied to Ultrack link scores.",
+    )
+    parser.add_argument(
+        "--disappear-weight",
+        type=float,
+        default=-0.001,
+        help="Ultrack objective weight for ending a track.",
+    )
+    parser.add_argument(
+        "--input-label-dir",
+        type=Path,
+        help=(
+            "Reuse precomputed maskNNN.tif instance labels and skip model "
+            "inference. The files must match the selected raw frames."
+        ),
+    )
     parser.add_argument("--contour-sigma", type=float, default=4.0)
 
     worker_group = parser.add_argument_group("Ultrack workers")
@@ -99,6 +133,11 @@ def parse_args() -> argparse.Namespace:
     cellpose_group.add_argument("--cellpose-model-cache", type=Path)
 
     watershed_group = parser.add_argument_group("Watershed")
+    watershed_group.add_argument(
+        "--watershed-fill-holes",
+        action="store_true",
+        help="Fill enclosed holes in each watershed foreground mask before seed detection.",
+    )
     watershed_group.add_argument(
         "--watershed-smoothing-sigma",
         type=float,
@@ -158,6 +197,14 @@ def validate_args(args: argparse.Namespace) -> None:
     )
     if any(count < MINIMUM_WORKER_COUNT for count in worker_counts):
         raise ValueError("All worker and thread counts must be at least 1.")
+    if args.max_distance <= 0:
+        raise ValueError("--max-distance must be greater than 0.")
+    if args.min_area < 1:
+        raise ValueError("--min-area must be at least 1.")
+    if not math.isfinite(args.power) or args.power <= 0:
+        raise ValueError("--power must be a finite value greater than 0.")
+    if not math.isfinite(args.disappear_weight):
+        raise ValueError("--disappear-weight must be finite.")
     if args.contour_sigma < 0:
         raise ValueError("--contour-sigma must be nonnegative.")
     if args.watershed_h_minima <= 0:
@@ -218,12 +265,14 @@ def generate_labels(
             smoothing_sigma=args.watershed_smoothing_sigma,
             h_minima=args.watershed_h_minima,
             minimum_object_size=args.watershed_minimum_object_size,
+            fill_holes=args.watershed_fill_holes,
         )
         parameters = {
             "foreground_threshold": "Otsu per frame",
             "smoothing_sigma": args.watershed_smoothing_sigma,
             "h_minima": args.watershed_h_minima,
             "minimum_object_size": args.watershed_minimum_object_size,
+            "fill_holes": args.watershed_fill_holes,
         }
 
     validate_labels(labels, images.shape)
@@ -271,6 +320,20 @@ def write_run_report(report: dict[str, Any], output_dir: Path) -> Path:
     return report_path
 
 
+def configure_ultrack(config: Any, args: argparse.Namespace) -> None:
+    """Apply worker settings and the exposed tracking parameters."""
+    config.data_config.working_dir = args.output_dir
+    config.data_config.n_workers = 1
+    config.segmentation_config.n_workers = args.segmentation_workers
+    config.segmentation_config.min_area = args.min_area
+    config.linking_config.n_workers = args.linking_workers
+    config.linking_config.max_distance = args.max_distance
+    config.tracking_config.n_threads = args.solver_threads
+    config.tracking_config.solver_name = args.solver
+    config.tracking_config.power = args.power
+    config.tracking_config.disappear_weight = args.disappear_weight
+
+
 def main() -> None:
     """Run segmentation, Ultrack, export, and reproducibility reporting."""
     args = parse_args()
@@ -288,7 +351,17 @@ def main() -> None:
 
     runtimes = {}
     start_time = time.perf_counter()
-    labels, method_parameters = generate_labels(images, args)
+    if args.input_label_dir is None:
+        labels, method_parameters = generate_labels(images, args)
+        labels_source = "generated"
+    else:
+        labels = load_label_stack(args.input_label_dir, frame_numbers)
+        validate_labels(labels, images.shape)
+        method_parameters = {
+            "source": "precomputed_labels",
+            "input_label_dir": str(args.input_label_dir.resolve()),
+        }
+        labels_source = "reused"
     runtimes["instance_segmentation"] = time.perf_counter() - start_time
 
     label_dir = save_labels(labels, frame_numbers, args.output_dir)
@@ -309,6 +382,7 @@ def main() -> None:
         "image_shape": list(images.shape),
         "image_dtype": str(images.dtype),
         "label_counts": dict(zip(map(str, frame_numbers), label_counts)),
+        "labels_source": labels_source,
         "method_parameters": method_parameters,
         "contour_sigma": args.contour_sigma,
         "versions": package_versions(args.method),
@@ -336,12 +410,7 @@ def main() -> None:
     runtimes["label_to_contours"] = time.perf_counter() - start_time
 
     config = MainConfig()
-    config.data_config.working_dir = args.output_dir
-    config.data_config.n_workers = 1
-    config.segmentation_config.n_workers = args.segmentation_workers
-    config.linking_config.n_workers = args.linking_workers
-    config.tracking_config.n_threads = args.solver_threads
-    config.tracking_config.solver_name = args.solver
+    configure_ultrack(config, args)
 
     tracker = Tracker(config=config)
 
@@ -373,6 +442,10 @@ def main() -> None:
         "linking_workers": args.linking_workers,
         "solver_threads": args.solver_threads,
         "solver": args.solver,
+        "min_area": args.min_area,
+        "max_distance": args.max_distance,
+        "power": args.power,
+        "disappear_weight": args.disappear_weight,
     }
     report["outputs"] = {
         "tracks_csv": str(tracks_path),
