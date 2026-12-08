@@ -13,6 +13,8 @@ Every script, grouped by method. Shared functions live in `src/cell_tracking/`. 
 | [`annotation/initialize_tracking_draft.py`](annotation/initialize_tracking_draft.py) | Transfer clear Ultrack IDs onto corrected segmentation boundaries. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
 | [`annotation/open_annotation_napari.py`](annotation/open_annotation_napari.py) | Open the CLS crop, corrected masks and draft tracks in napari for editing; saves on close. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
 | [`annotation/export_provisional_ctc.py`](annotation/export_provisional_ctc.py) | Export the CLS annotation and one result as a provisional CTC dataset. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
+| [`pipeline/setup_environments.sh`](pipeline/setup_environments.sh) | Create missing pipeline environments (asks first) and download the Cellpose model; run by `make setup`. | [README](../README.md#first-run) |
+| [`pipeline/check_setup.sh`](pipeline/check_setup.sh) | Check environments, model, Gurobi licence, `MOVIE` and `OUT` before submitting; run by `make check`. | [README](../README.md#first-run) |
 | [`embedtrack/run_pretrained.py`](embedtrack/run_pretrained.py) | Run a pretrained EmbedTrack (KIT-Loe-GE) model on a CTC training dataset. | this page |
 | [`embedtrack/visualize_tracks.py`](embedtrack/visualize_tracks.py) | Overlay CTC-format tracking results on the raw frames. | this page |
 | [`embedtrack/overlay_movie.py`](embedtrack/overlay_movie.py) | Overlay EmbedTrack masks and trajectories on the raw movie. | this page |

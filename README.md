@@ -101,10 +101,11 @@ pre-commit run --all-files
 
 The pipeline segments the nuclei in a 2D+time movie with Cellpose and tracks
 them with Ultrack, using the settings that tracked best on the hand-corrected
-CLS loose-colony crop. It runs on the cluster as two Slurm jobs, submitted with
-one command:
+CLS loose-colony crop. It runs on the cluster as two Slurm jobs. After a
+one-time setup ([First run](#first-run)), a new movie takes two commands:
 
 ```bash
+make check MOVIE=<movie.tif> OUT=<new run folder>
 make run-pipeline MOVIE=<movie.tif> OUT=<new run folder>
 ```
 
@@ -136,26 +137,90 @@ move about 40–60 px between frames (20-minute interval). For a movie with a
 different frame interval or magnification, check `max_distance` first, for
 example by also running `MAX_DISTANCE=80`.
 
-### Before you start
+### First run
 
-1. Create the two environments: `cell-tracking-ultrack-cellpose` from
-   `environments/ultrack-cellpose.yaml` (segmentation) and
-   `cell-tracking-ultrack` from `environments/ultrack.yaml` (tracking); see
-   [`environments/README.md`](environments/README.md). The jobs activate them
-   with micromamba.
-2. Make sure Gurobi is licensed on the cluster; Ultrack's solver needs it.
-3. Save the movie as one TIFF shaped `(T, Y, X)`, such as a maximum projection
-   over z.
-4. Run `make` from the repository root on a cluster login node.
+Run every command from the repository root on a cluster login node.
 
-### Run it
+1. **Get access.** You need a DSI cluster account, read access to the folder
+   that holds the movie, and a Gurobi academic WLS licence saved as
+   `~/gurobi.lic` (Ultrack's solver needs it; see
+   [Configure Gurobi](docs/ultrack/ultrack-setup.md#configure-gurobi-for-cluster-use)).
+   Then clone this repository on the cluster.
+
+2. **Create the environments.**
+
+   ```bash
+   make setup
+   ```
+
+   This lists the three environments the pipeline uses (Cellpose, Ultrack,
+   scoring) and asks before creating each missing one, because each takes
+   10–20 minutes. `make setup YES=1` creates them all without asking.
+   It also downloads the Cellpose `nuclei` model, because compute nodes may
+   not be able to download it during a job. Environments that already exist
+   are left as they are.
+
+3. **Say which movie to track.** The movie must be one TIFF shaped
+   `(T, Y, X)`, such as a maximum projection over z. `OUT` is a new folder for
+   this run's results. Either add the settings to each command, as in the
+   steps below, or write them once in `.env`:
+
+   ```bash
+   cp .env.example .env
+   # then edit .env, without quotes, for example:
+   # MOVIE=/path/to/movie.tif
+   # OUT=/path/to/new/run/folder
+   ```
+
+4. **Check that everything is in place.**
+
+   ```bash
+   make check MOVIE=<movie.tif> OUT=<new run folder>
+   ```
+
+   This checks micromamba and Slurm, the environments, the Cellpose model,
+   the Gurobi licence, the movie's shape and that `OUT` is unused, without
+   submitting anything. Each problem is printed with its fix:
+
+   ```text
+   Environments
+     ✓ cell-tracking-ultrack-cellpose
+     ✗ cell-tracking-ultrack is missing
+         fix: run 'make setup'
+   ```
+
+5. **Submit the pipeline.**
+
+   ```bash
+   make run-pipeline MOVIE=<movie.tif> OUT=<new run folder>
+   ```
+
+   This repeats the checks, then submits the segmentation job and a tracking
+   job that starts only once segmentation has succeeded.
+
+6. **Follow the jobs.**
+
+   ```bash
+   squeue -u $USER          # pipeline-segment runs first, then pipeline-track
+   tail -f <OUT>/logs/*.out
+   ```
+
+   Each log ends with `Segmentation complete` or `Tracking complete`.
+
+7. **Find the results** in `OUT` (see [Outputs](#outputs)). The tracks are in
+   `OUT/tracking/01_RES`.
+
+For example, this reruns the tested region of the loose-colony movie:
 
 ```bash
-make run-pipeline MOVIE=<movie.tif> OUT=<new run folder>
+make run-pipeline \
+    MOVIE=$AMANDA_DATA_ROOT/MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif \
+    OUT=$RUN_ROOT/cls-x2048-y0320 FRAMES="0 20" CROP="2048 320 1024 1024"
 ```
 
-This submits the segmentation job, then a tracking job that starts only if
-segmentation succeeds. Optional settings, added to the same command:
+### Options
+
+Add any of these to the `make` command (or to `.env`, without quotes):
 
 | Option | Meaning | Example |
 | --- | --- | --- |
@@ -165,14 +230,6 @@ segmentation succeeds. Optional settings, added to the same command:
 | `MAX_DISTANCE`, `POWER`, `DISAPPEAR_WEIGHT`, `MIN_AREA` | Change a tracking setting | `MAX_DISTANCE=80` |
 | `TRACK_NAME` | Write tracking to `tracking-<name>` instead of `tracking` | `TRACK_NAME=maxdist80` |
 | `SBATCH_ARGS` | Extra Slurm options for both jobs | `SBATCH_ARGS="--time=24:00:00 --mem=128G"` |
-
-For example, this reruns the tested region of the loose-colony movie:
-
-```bash
-make run-pipeline \
-    MOVIE=$AMANDA_DATA_ROOT/MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif \
-    OUT=$RUN_ROOT/cls-x2048-y0320 FRAMES="0 20" CROP="2048 320 1024 1024"
-```
 
 The two steps can also be submitted on their own: `make segment MOVIE=... OUT=...`
 and, once it has finished, `make track OUT=...`. To retrack the same labels
@@ -201,11 +258,47 @@ starting points: the settings were tested on 1024 × 1024 frames, and a full
 To check the result by eye, render an overlay movie with
 [`scripts/ultrack/render_ctc_overlay.py`](scripts/README.md#ctc-overlay-movie).
 If the movie has a hand-corrected ground truth in CTC format, score it in the
-`cell-tracking-ctc-evaluation` environment:
+scoring environment:
 
 ```bash
+micromamba activate cell-tracking-ctc-evaluation
 make evaluate GT=<01_GT folder> RES=<OUT>/tracking/01_RES
 ```
+
+### Check the setup against a known result
+
+To confirm the tracking step reproduces the tested result, track the saved
+Cellpose labels from the CLS sweep again and score them. This needs access to
+the project's run folders and the CLS ground truth (version 2). Use the same
+three folders the sweep job used (`RAW_DIR`, `SOURCE_SWEEP` and `GT_DIR` in
+[the sweep job](jobs/ultrack_cls_loosecolony_x2048_y0320_1024x1024_t000-019_sweep.sbatch)):
+
+```bash
+OUT=$RUN_ROOT/pipeline-check
+mkdir -p $OUT/segmentation
+ln -s $RAW_DIR $OUT/frames
+ln -s $SOURCE_SWEEP/cls-frames0-19-ultrack-maxdist40-current/input_labels \
+    $OUT/segmentation/input_labels
+make track OUT=$OUT
+# when the job has finished:
+micromamba activate cell-tracking-ctc-evaluation
+make evaluate GT=$GT_DIR RES=$OUT/tracking/01_RES
+```
+
+The scores should match the sweep's `max_distance=60` run: TRA about 0.933,
+OP_CTB about 0.932 and AOGM about 1222.5.
+
+### Troubleshooting
+
+| What you see | Cause | Fix |
+| --- | --- | --- |
+| `squeue` shows the tracking job as `PD (DependencyNeverSatisfied)` | The segmentation job failed, so tracking will never start | `scancel` the tracking job, read `OUT/logs/pipeline-segment_*.out`, fix the problem, then rerun with a new `OUT` |
+| `Cannot activate, prefix does not exist` in a log | An environment is missing | `make setup` |
+| `make check`: `OUT ... already holds frames or segmentation` | `OUT` was used before | Choose a new `OUT`, or delete the old one |
+| `make check`: `tracking ... already has results` | Tracking already ran in this `OUT` | Add `TRACK_NAME=<new name>` |
+| `make check`: Gurobi did not start | The licence is missing, expired or cannot reach Gurobi's server | Run `micromamba run -n cell-tracking-ultrack ultrack check_gurobi` and see [Configure Gurobi](docs/ultrack/ultrack-setup.md#configure-gurobi-for-cluster-use) |
+| `sacct` shows `OUT_OF_MEMORY` or `TIMEOUT` | The movie is larger than the default requests allow | Crop it, or add `SBATCH_ARGS="--mem=128G --time=24:00:00"` |
+| Cellpose fails to download a model in the job | Compute nodes cannot reach the internet | Run `make setup` on the login node, or set `CELLPOSE_LOCAL_MODELS_PATH` to a shared model folder |
 
 ## Data
 
@@ -237,11 +330,11 @@ Files at the root:
 | File | Purpose |
 | --- | --- |
 | `pyproject.toml` | Package metadata, dependencies and ruff/pytest settings |
-| `Makefile` | `make run-pipeline` (with `segment`, `track` and `evaluate`), `make lint`, `make test` and `make segmentation-parameters` |
+| `Makefile` | Tracking pipeline (`setup`, `check`, `run-pipeline`, `segment`, `track`, `evaluate`), `lint`, `test` and `segmentation-parameters` |
 | `.pre-commit-config.yaml` | Ruff lint and format hooks run before each commit |
 | `.github/` | CI workflow (pre-commit and pytest on pull requests) and the clinic issue template |
 | `.devcontainer/` | VS Code dev container settings |
-| `.env.example` | Template for optional local settings read by the Makefile |
+| `.env.example` | Template for local settings read by the Makefile, such as `MOVIE` and `OUT` |
 | `DataPolicy.md` | Clinic rules for confidential and non-confidential data |
 | `AGENTS.md`, `CLAUDE.md` | Clinic instructions for coding assistants used on this repo |
 | `LICENSE` | Licence for the project code |
