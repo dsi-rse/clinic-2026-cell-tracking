@@ -24,9 +24,9 @@ promising approaches to UChicago stem-cell time-lapse microscopy data.
 
 | Name | Role |
 | --- | --- |
-| Khadija Lawal Shuaib | Student: Ultrack benchmarks, parameter studies, CLS 2D annotation |
-| Sarah Whitney | Student: EmbedTrack, Ultrack `max_distance` sweep |
-| Erick Vazquez Torres | Student: KIT-GE (3), CLS data annotations |
+| Khadija Lawal Shuaib | Student |
+| Sarah Whitney | Student |
+| Erick Vazquez Torres | Student |
 | Liya Ding | Mentor, UChicago DSI |
 | Olivia Yang | Teaching assistant |
 
