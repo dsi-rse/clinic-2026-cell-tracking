@@ -72,31 +72,33 @@ def main():
             )
     if not rows:
         raise SystemExit("no label appears in two consecutive frames")
-    df = pd.DataFrame(rows)
-    df["displacement_per_diameter"] = df["displacement"] / df["diameter"]
+    moves = pd.DataFrame(rows)
+    moves["displacement_per_diameter"] = moves["displacement"] / moves["diameter"]
     out_csv = a.out_csv or a.labels.with_name(a.labels.stem + "_motion.csv")
-    df.to_csv(out_csv, index=False, float_format="%.3f")
+    moves.to_csv(out_csv, index=False, float_format="%.3f")
 
-    n = len(df)
-    print(f"{n} cell moves between consecutive frames ({df['label'].nunique()} cells)")
-    print(f"median cell diameter:        {df['diameter'].median():.1f} px")
+    n = len(moves)
     print(
-        f"displacement (px):           median {df['displacement'].median():.1f}, "
-        f"90th percentile {df['displacement'].quantile(0.9):.1f}, "
-        f"max {df['displacement'].max():.1f}"
+        f"{n} cell moves between consecutive frames ({moves['label'].nunique()} cells)"
+    )
+    print(f"median cell diameter:        {moves['diameter'].median():.1f} px")
+    print(
+        f"displacement (px):           median {moves['displacement'].median():.1f}, "
+        f"90th percentile {moves['displacement'].quantile(0.9):.1f}, "
+        f"max {moves['displacement'].max():.1f}"
     )
     print(
         "displacement / diameter:     median "
-        f"{df['displacement_per_diameter'].median():.2f}"
+        f"{moves['displacement_per_diameter'].median():.2f}"
     )
     print(
-        f"IoU between frames:          median {df['iou'].median():.2f}; "
-        f"IoU = 0: {np.mean(df['iou'] == 0):.0%}; IoU < {LOW_IOU}: "
-        f"{np.mean(df['iou'] < LOW_IOU):.0%}"
+        f"IoU between frames:          median {moves['iou'].median():.2f}; "
+        f"IoU = 0: {np.mean(moves['iou'] == 0):.0%}; IoU < {LOW_IOU}: "
+        f"{np.mean(moves['iou'] < LOW_IOU):.0%}"
     )
     print(
         f"moves > max_distance ({a.max_distance:g} px): "
-        f"{np.mean(df['displacement'] > a.max_distance):.0%}"
+        f"{np.mean(moves['displacement'] > a.max_distance):.0%}"
     )
     print(f"per-cell table: {out_csv}")
 

@@ -1,6 +1,5 @@
 """Segment a 2D CLS movie with Cellpose and track it with Ultrack.
 
-
 Examples:
   python cls_2d_pipeline.py movie_MIP.tif out/movie1_ds4 --downsample 4 --frames 0:30 --napari
   python cls_2d_pipeline.py movie_MIP.tif out/movie1_ds4 --downsample 4 \

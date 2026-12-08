@@ -9,10 +9,6 @@ Two modes:
          <out>/01_RES/maskTTT.tif + res_track.txt
        parents come from Ultrack's tracks.csv (track_id, parent_track_id), if given;
 
-In both modes, each label ID is one track. If a label is missing in some frames and
-then comes back, the CTC format needs separate tracks, so the later part gets a new
-ID with the earlier part as its parent (and a note is printed).
-
 Examples:
   python labels_to_ctc.py gt  run/corrected_labels.tif run/ctc_eval --frames 0:10 \
       --divisions run/divisions.csv
@@ -75,24 +71,24 @@ def parents_from_divisions(path, first):
     """Read divisions.csv into {daughter: parent}."""
     if path is None:
         return {}
-    df = pd.read_csv(path)
-    missing = {"parent", "daughter"} - set(df.columns)
+    division = pd.read_csv(path)
+    missing = {"parent", "daughter"} - set(division.columns)
     if missing:
         raise SystemExit(f"{path} needs columns parent,daughter (missing {missing})")
-    if "frame" in df.columns and first:
+    if "frame" in division.columns and first:
         print(f"  note: frames in {path.name} are taken as original frame numbers")
-    return dict(zip(df["daughter"].astype(int), df["parent"].astype(int)))
+    return dict(zip(division["daughter"].astype(int), division["parent"].astype(int)))
 
 
 def parents_from_tracks_csv(path):
     """Read Ultrack's tracks.csv into {track_id: parent_track_id}."""
     if path is None:
         return {}
-    df = pd.read_csv(path)
-    if "parent_track_id" not in df.columns:
+    tracks_table = pd.read_csv(path)
+    if "parent_track_id" not in tracks_table.columns:
         print(f"  note: no parent_track_id column in {path.name}; no divisions used")
         return {}
-    pairs = df[["track_id", "parent_track_id"]].drop_duplicates()
+    pairs = tracks_table[["track_id", "parent_track_id"]].drop_duplicates()
     return {int(t): int(p) for t, p in pairs.itertuples(index=False) if p > 0}
 
 
@@ -132,7 +128,7 @@ def split_gaps(labels, parents):
             tracks[daughter][2] = last_part[parent]
         elif daughter in tracks:
             print(f"  warning: parent {parent} of {daughter} not found in these frames")
-    for i, (b, e, p) in tracks.items():
+    for i, (b, _, p) in tracks.items():
         if p and tracks.get(p, [0, b])[1] >= b:
             print(
                 f"  warning: parent {p} of {i} still exists at frame {b}; parent ignored"
