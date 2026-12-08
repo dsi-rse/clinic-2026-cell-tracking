@@ -76,6 +76,7 @@ Each workflow starts with a small check (a few frames) before a full run.
 
 | Workflow | Entry point | Instructions |
 | --- | --- | --- |
+| Tracking pipeline on a new movie | `make run-pipeline MOVIE=... OUT=...` | [Run the tracking pipeline on a new movie](#run-the-tracking-pipeline-on-a-new-movie) |
 | Ultrack 2D benchmarks (watershed, Cellpose, StarDist, ensemble) | `scripts/ultrack/run_2d_benchmark.py`, `run_2d_ensemble.py` | [`scripts/README.md`](scripts/README.md) |
 | Ultrack 2D parameter experiments | `make segmentation-parameters ARGS="..."` | [Runner guide](docs/ultrack/segmentation-parameter-runner.md) |
 | Ultrack 3D (Cellpose then tracking) | `scripts/ultrack/run_3d_cellpose.py`, `track_3d_labels.py` | [`scripts/ultrack/README.md`](scripts/ultrack/README.md) |
@@ -94,6 +95,116 @@ With the dev dependencies from `pyproject.toml` installed:
 make lint   # ruff check and format check
 make test   # unit tests in tests/
 pre-commit run --all-files
+```
+
+## Run the tracking pipeline on a new movie
+
+The pipeline segments the nuclei in a 2D+time movie with Cellpose and tracks
+them with Ultrack, using the settings that tracked best on the hand-corrected
+CLS loose-colony crop. It runs on the cluster as two Slurm jobs, submitted with
+one command:
+
+```bash
+make run-pipeline MOVIE=<movie.tif> OUT=<new run folder>
+```
+
+### Tested settings
+
+| Step | Setting | Value |
+| --- | --- | --- |
+| Segmentation (Cellpose 3.1.1.3) | Model | `nuclei` |
+| | Cell-probability threshold | `-0.5` |
+| | Flow threshold | `0.4` |
+| | Diameter | Automatic |
+| Tracking (Ultrack 0.8.0) | `max_distance` (largest move between frames, px) | `60` |
+| | `power` | `4` |
+| | `disappear_weight` | `-0.001` |
+| | `min_area` (px) | `100` |
+| | Contour sigma, workers, solver | `4`; 4 segmentation, 1 linking; Gurobi, 4 threads |
+
+These settings come from a nine-run Ultrack sweep on a 20-frame, 1024 × 1024
+crop of the Gardel Lab loose-colony movie, scored against a hand-corrected
+ground truth. `max_distance=60` gave the best tracking score (TRA 0.933 against
+0.912 at the starting value of 40) and the fewest tracking errors (AOGM 1222.5
+against 1593.5). The full table is in
+[`runs/20261207_ultrack_Gardel_CLS_LooseColony_sweep/scores.md`](runs/20261207_ultrack_Gardel_CLS_LooseColony_sweep/scores.md),
+and the Cellpose settings are explained in the
+[CLS runbook](docs/ultrack/cls-2d-annotation.md).
+
+The sweep changed one setting at a time on one region. Nuclei in that movie
+move about 40–60 px between frames (20-minute interval). For a movie with a
+different frame interval or magnification, check `max_distance` first, for
+example by also running `MAX_DISTANCE=80`.
+
+### Before you start
+
+1. Create the two environments: `cell-tracking-ultrack-cellpose` from
+   `environments/ultrack-cellpose.yaml` (segmentation) and
+   `cell-tracking-ultrack` from `environments/ultrack.yaml` (tracking); see
+   [`environments/README.md`](environments/README.md). The jobs activate them
+   with micromamba.
+2. Make sure Gurobi is licensed on the cluster; Ultrack's solver needs it.
+3. Save the movie as one TIFF shaped `(T, Y, X)`, such as a maximum projection
+   over z.
+4. Run `make` from the repository root on a cluster login node.
+
+### Run it
+
+```bash
+make run-pipeline MOVIE=<movie.tif> OUT=<new run folder>
+```
+
+This submits the segmentation job, then a tracking job that starts only if
+segmentation succeeds. Optional settings, added to the same command:
+
+| Option | Meaning | Example |
+| --- | --- | --- |
+| `FRAMES` | Frame range to keep, end exclusive | `FRAMES="0 20"` |
+| `CROP` | Region to keep: top-left x, y, then width and height | `CROP="2048 320 1024 1024"` |
+| `GPU` | Run Cellpose on a GPU | `GPU=1` |
+| `MAX_DISTANCE`, `POWER`, `DISAPPEAR_WEIGHT`, `MIN_AREA` | Change a tracking setting | `MAX_DISTANCE=80` |
+| `TRACK_NAME` | Write tracking to `tracking-<name>` instead of `tracking` | `TRACK_NAME=maxdist80` |
+| `SBATCH_ARGS` | Extra Slurm options for both jobs | `SBATCH_ARGS="--time=24:00:00 --mem=128G"` |
+
+For example, this reruns the tested region of the loose-colony movie:
+
+```bash
+make run-pipeline \
+    MOVIE=$AMANDA_DATA_ROOT/MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif \
+    OUT=$RUN_ROOT/cls-x2048-y0320 FRAMES="0 20" CROP="2048 320 1024 1024"
+```
+
+The two steps can also be submitted on their own: `make segment MOVIE=... OUT=...`
+and, once it has finished, `make track OUT=...`. To retrack the same labels
+with another setting, give the run a name so it gets its own folder:
+`make track OUT=... MAX_DISTANCE=80 TRACK_NAME=maxdist80` writes to
+`OUT/tracking-maxdist80`.
+
+The job scripts are [`jobs/pipeline_segment.sbatch`](jobs/pipeline_segment.sbatch)
+and [`jobs/pipeline_track.sbatch`](jobs/pipeline_track.sbatch). Their resource
+requests (segmentation 8 CPUs, 32 GB, 6 h; tracking 4 CPUs, 64 GB, 12 h) are
+starting points: the settings were tested on 1024 × 1024 frames, and a full
+4084 × 4084 frame is 16 times larger. Crop the movie or raise the requests with
+`SBATCH_ARGS` for large movies.
+
+### Outputs
+
+| Path in `OUT` | Contents |
+| --- | --- |
+| `frames/` | The movie split into `t000.tif`, `t001.tif`, ... |
+| `segmentation/input_labels/` | Cellpose instance labels, one `mask###.tif` per frame |
+| `tracking/01_RES/` | Tracking result in Cell Tracking Challenge format: `mask###.tif` and the lineage file `res_track.txt` |
+| `tracking/tracks.csv` | One row per tracked nucleus per frame |
+| `segmentation/run_report.json`, `tracking/run_report.json` | Settings, package versions and run times |
+| `logs/` | Slurm output of both jobs |
+
+To check the result by eye, render an overlay movie with
+[`scripts/ultrack/render_ctc_overlay.py`](scripts/README.md#ctc-overlay-movie).
+If the movie has a hand-corrected ground truth in CTC format, score it in the
+`cell-tracking-ctc-evaluation` environment:
+
+```bash
+make evaluate GT=<01_GT folder> RES=<OUT>/tracking/01_RES
 ```
 
 ## Data
@@ -126,7 +237,7 @@ Files at the root:
 | File | Purpose |
 | --- | --- |
 | `pyproject.toml` | Package metadata, dependencies and ruff/pytest settings |
-| `Makefile` | `make lint`, `make test` and `make segmentation-parameters` |
+| `Makefile` | `make run-pipeline` (with `segment`, `track` and `evaluate`), `make lint`, `make test` and `make segmentation-parameters` |
 | `.pre-commit-config.yaml` | Ruff lint and format hooks run before each commit |
 | `.github/` | CI workflow (pre-commit and pytest on pull requests) and the clinic issue template |
 | `.devcontainer/` | VS Code dev container settings |
