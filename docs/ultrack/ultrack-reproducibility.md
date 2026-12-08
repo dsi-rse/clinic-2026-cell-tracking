@@ -547,10 +547,9 @@ These commands were run from the repository root using the
 
 ### Executable records and environment notes
 
-The executable records for these experiments are:
-
-- [`02_hela_stardist_seq01_benchmark.ipynb`](../../notebooks/ultrack/02_hela_stardist_seq01_benchmark.ipynb); and
-- [`02_hela_stardist_seq02_benchmark.ipynb`](../../notebooks/ultrack/02_hela_stardist_seq02_benchmark.ipynb).
+The executable record for these experiments is
+[`02_hela_stardist_benchmark.ipynb`](../../notebooks/ultrack/02_hela_stardist_benchmark.ipynb),
+run once with `SEQUENCE = "01"` and once with `SEQUENCE = "02"`.
 
 The reusable runner extracts the common raw-image loading, label saving,
 label-to-contour conversion, Ultrack stages, CTC export, and run reporting

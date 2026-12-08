@@ -19,25 +19,22 @@ python -m pip install -e .
    - Compare the maps visually with sparse gold segmentation.
    - Run Ultrack segmentation, linking, and solving in separate cells.
 
-2. `02_hela_stardist_seq01_benchmark.ipynb`
-   - Load either a five-frame check or the complete HeLa sequence 01.
+2. `02_hela_stardist_benchmark.ipynb`
+   - Set `SEQUENCE` to `"01"` or `"02"` and `RUN_MODE` to `"subset"` (a
+     five-frame check) or `"full"` (the complete 92-frame sequence).
    - Generate instance labels with the pretrained StarDist
      `2D_versatile_fluo` model.
+   - Inspect the labels against the sparse gold segmentation.
    - Convert labels to Ultrack foreground and contour inputs.
-   - Export the complete result in CTC format for benchmark evaluation.
+   - Export the result in CTC format for benchmark evaluation.
 
-3. `02_hela_stardist_seq02_benchmark.ipynb`
-   - Apply the same StarDist-to-Ultrack workflow to HeLa sequence 02.
-   - Inspect the eight frames with sparse gold segmentation.
-   - Export and evaluate the complete 92-frame result.
-
-4. `03_mda231_raw_to_tracks.ipynb`
+3. `03_mda231_raw_to_tracks.ipynb`
    - Run an exploratory three-frame 3D subset directly from the raw images.
    - Inspect middle z-slices, sparse gold slices, and Ultrack result labels.
    - Treat this as an additional experiment, not as a reproduction of the
      published U-Net benchmark.
 
-5. `03_mda231_seq01_benchmark.ipynb`
+4. `03_mda231_seq01_benchmark.ipynb`
    - Document the authors' published 3D U-Net foreground-and-boundary workflow.
    - Validate the official repository, pretrained checkpoint, raw sequence,
      and resulting CTC output.
@@ -46,8 +43,10 @@ python -m pip install -e .
 
 Planned follow-up: an optional `Fluo-N2DH-GOWT1` run if time permits.
 
-Once the interactive workflow is stable, reusable processing would be moved into a
-script under `scripts/ultrack/`. 
+The notebooks stay short: loading, comparison, plotting and run helpers live in
+`src/cell_tracking/` (`raw_inputs.py`, `gold_comparison.py`, `notebook_plots.py`
+and `ultrack_runs.py`). The full-sequence workflows are also available as
+scripts under `scripts/ultrack/`.
 
 Generated images, databases, Zarr arrays, model files, or other run outputs are not committed.
 

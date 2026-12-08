@@ -54,7 +54,7 @@ def read_saved_mask(path: Path, shape: tuple) -> np.ndarray | None:
         return None
     try:
         masks = tifffile.imread(path)
-    except (OSError, ValueError, EOFError):
+    except (OSError, ValueError, EOFError, tifffile.TiffFileError):
         return None
     if masks.shape != shape or not np.issubdtype(masks.dtype, np.integer):
         return None
