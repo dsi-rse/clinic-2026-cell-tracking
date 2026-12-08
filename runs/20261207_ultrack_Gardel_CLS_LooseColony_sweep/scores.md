@@ -35,23 +35,6 @@ Relative to the cluster baseline, it increased OP_CTB from 0.912880 to
 to 1222.5, reduced missed nuclei from 116 to 85, and reduced missing links
 from 185 to 125.
 
-## Local development comparison
-
-The earlier local sweep reached the same ranking. Cluster OP_CTB values were
-within 0.003 of the local values for every configuration.
-
-| Configuration | Local OP_CTB | Cluster OP_CTB | Cluster minus local |
-| --- | ---: | ---: | ---: |
-| Baseline | 0.915682 | 0.912880 | -0.002802 |
-| `power=2` | 0.926593 | 0.927048 | +0.000455 |
-| `power=6` | 0.888054 | 0.885121 | -0.002933 |
-| `disappear_weight=-0.0001` | 0.920734 | 0.917904 | -0.002830 |
-| `disappear_weight=-0.01` | 0.897091 | 0.896463 | -0.000628 |
-| `max_distance=60` | 0.932892 | 0.932332 | -0.000560 |
-| `max_distance=80` | 0.932002 | 0.931947 | -0.000055 |
-| `min_area=50` | 0.914584 | 0.914556 | -0.000028 |
-| `min_area=200` | 0.915568 | 0.912739 | -0.002829 |
-
 The complete configuration, execution provenance, commands, environments,
 job IDs, and ground-truth checksum are recorded in
 [`run_metadata.yaml`](run_metadata.yaml).
