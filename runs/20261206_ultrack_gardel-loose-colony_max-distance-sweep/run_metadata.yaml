@@ -1,0 +1,33 @@
+method: ultrack
+method_repo: https://github.com/royerlab/ultrack
+method_version: ultrack 0.8.0 (pip, environments/ultrack.yaml)
+paper: Bragantini et al., Ultrack, Nature Methods (2025)
+dataset: gardel-loose-colony
+source_movie: MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif (Gardel Lab, not in git)
+crop: frames 0-19 (last frame dropped), rows 1586-2535, columns 197-1262 (20 x 949 x 1065 px)
+input_labels: Cellpose 4.2.1 default model, diameter 65 px (pred_seg.tif)
+ground_truth: hand-corrected labels and lineage in CTC format (01_GT, 60 tracks); see docs/ultrack/gardel-max-distance-sweep.md
+parameters_fixed:
+  min_area: 500
+  max_area: 8000
+  min_frontier: 0.5
+  n_workers: 1
+parameters_varied:
+  max_distance: [40, 60, 80]
+code_commit: dae3b91 (the sweep code was committed unchanged right after this run)
+environment: environments/ultrack.yaml (tracking), environments/ctc-evaluation.yaml (scoring, py-ctcmetrics 1.3.3); numpy 2.5.5, tifffile 2026.11.26
+command: ULTRACK_PY=<ultrack env>/bin/python EVAL_PY=<ctc-evaluation env>/bin/python sbatch --time=04:00:00
+  jobs/ultrack_sweep.sh <RUN_ROOT>/gardel-loose-colony/pred_seg.tif <RUN_ROOT>/gardel-loose-colony/ctc/01_GT
+  <RUN_ROOT>/gardel-loose-colony/max-distance-sweep 40 60 80
+seed: null
+cluster_job_id: 2363622
+hardware: CPU only (node j004-ds), 4 CPUs, 32G requested
+start_time_utc: '2026-12-06T22:10:49'
+runtime: 00:03:57
+peak_memory: MaxRSS 1768148K
+raw_output_location: <RUN_ROOT>/gardel-loose-colony/max-distance-sweep/max_distance_<value>/01_RES (currently in the author's home directory on the cluster; to be moved to the shared project directory)
+evaluation_command: run by jobs/ultrack_sweep.sh, which calls scripts/ultrack/evaluate_ctc_result.py for each run and
+  scripts/ultrack/summarize_sweep.py to combine the scores
+notes: The 40 px run reproduces the first scoring of the original Ultrack output exactly. The ground truth was
+  built by correcting Ultrack output, so SEG and DET are likely optimistic; linking metrics are the meaningful
+  comparison.
