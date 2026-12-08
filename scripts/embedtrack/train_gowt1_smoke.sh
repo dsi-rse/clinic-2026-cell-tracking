@@ -10,7 +10,7 @@
 #SBATCH --error=logs/%x_%j.err
 set -e
 
-REPO_ROOT=${REPO_ROOT:-$HOME/clinic-2026-cell-tracking}
+REPO_ROOT=${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}  # submit from the repository root
 source /opt/conda/etc/profile.d/conda.sh
 conda activate embedtrack
 

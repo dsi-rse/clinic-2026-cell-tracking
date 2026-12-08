@@ -7,9 +7,9 @@ GIF and a few PNG frames.
 
 Example (from the repository root):
     PYTHONPATH=src python scripts/embedtrack/overlay_movie.py \
-        --raw /net/spaces/clinic/CLS/DSC_CTC/ctc/Fluo-N2DL-HeLa/02 \
+        --raw <CTC_ROOT>/Fluo-N2DL-HeLa/02 \
         --res external/EmbedTrack/results/Fluo-N2DL-HeLa/KIT-Loe-GE/train/02_RES \
-        --out ~/viz/hela_02_movie
+        --out <OUTPUT_DIR>_movie
 """
 
 import argparse

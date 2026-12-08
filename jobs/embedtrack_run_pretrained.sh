@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage (from the repo root): sbatch --exclude=k003 jobs/embedtrack_run_pretrained.sh <dataset> <model-dataset> [sequences...]
+# Usage (from the repo root, with CTC_ROOT exported): sbatch --exclude=k003 jobs/embedtrack_run_pretrained.sh <dataset> <model-dataset> [sequences...]
 # Example: sbatch --exclude=k003 jobs/embedtrack_run_pretrained.sh Fluo-N2DL-HeLa Fluo-N2DH-GOWT1 01 02
 #SBATCH --job-name=et_run
 #SBATCH --partition=general
@@ -12,8 +12,8 @@
 #SBATCH --error=logs/%x_%j.err
 set -e
 
-REPO_ROOT=${REPO_ROOT:-$HOME/clinic-2026-cell-tracking}
-CTC_ROOT=${CTC_ROOT:-/net/spaces/clinic/CLS/DSC_CTC/ctc}
+REPO_ROOT=${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}  # submit from the repository root
+CTC_ROOT=${CTC_ROOT:?export CTC_ROOT to the folder holding the CTC datasets}
 
 DATASET=$1
 MODEL_DATASET=$2
