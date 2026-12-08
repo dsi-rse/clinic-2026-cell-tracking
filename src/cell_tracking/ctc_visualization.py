@@ -197,8 +197,7 @@ def render_overlay_frame(
         )
     if ground_truth is not None and ground_truth.shape != raw.shape:
         raise ValueError(
-            "Raw and ground-truth shapes differ: "
-            f"{raw.shape} and {ground_truth.shape}."
+            f"Raw and ground-truth shapes differ: {raw.shape} and {ground_truth.shape}."
         )
 
     grayscale = normalize_raw_image(raw)
