@@ -307,3 +307,14 @@ Scripts for the KIT-GE (3) pipeline. The Slurm jobs in `jobs/` call them through
   - `overlay`: semi-transparent masks over the raw images;
   - `movie`: tracking movie with trajectory lines (PNG frames, GIF, MP4).
   Example: `python ctc_viz.py movie <dataset>/tracking/02_RES <out> --raw_dir <data>/02 --tail 0 --no_markers`.
+
+## CLS (Gardel Lab) pipeline and settings search
+
+Cellpose + Ultrack on the Gardel Lab movies, hand-corrected ground truth, and the
+search for recommended Ultrack settings. Each script and job is described in
+[`cls/Script-Descriptions.md`](cls/Script-Descriptions.md):
+`cls_2d_pipeline.py`, `open_in_napari.py`, `labels_to_ctc.py`,
+`cell_motion_stats.py`, `ultrack_from_labels.py`, `collect_sweep_scores.py`,
+`make_ultrack_grid.py`, `compare_grid_scores.py`, and the jobs
+`jobs/ultrack_cellpose.sh`, `jobs/ultrack_one_at_a_time_sweep.sh` and
+`jobs/ultrack_grid.sh`.

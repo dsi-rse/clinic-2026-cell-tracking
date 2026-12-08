@@ -161,6 +161,80 @@ python scripts/cls/cell_motion_stats.py ~/cls_runs/movie2_crop3/corrected_labels
     --frames 0:10 --max_distance 35
 ```
 
+## Finding recommended Ultrack settings
+
+These scripts and jobs test Ultrack settings on label movies that already exist
+(for example `cellpose_labels.tif` from a `cls_2d_pipeline.py` run) and choose
+one recommended configuration. Only Ultrack runs, so the Cellpose segmentation
+stays the same in every run. Submit the jobs from the repository root.
+
+### `jobs/ultrack_cellpose.sh`: Cellpose + Ultrack as a Slurm job
+
+**What it does:** runs `cls_2d_pipeline.py` on one input on a GPU node and, if a
+ground-truth folder is given, scores the result with `ctc_evaluate`.
+
+```bash
+sbatch jobs/ultrack_cellpose.sh <input> <out_dir> <gt_dir|none> [cls_2d_pipeline.py options]
+```
+
+- **Input:** a folder of `tTTT.tif` frames (a CTC sequence) or a T x Y x X movie.
+- **Outputs in `out_dir`:** the pipeline outputs, `ctc/01_RES/`, `job_info.txt`
+  (what was run), and `scores.csv` / `scores.txt` when scored.
+
+### `ultrack_from_labels.py`: Ultrack only, with every setting we sweep
+
+**What it does:** tracks an existing T x Y x X label movie with Ultrack. It
+accepts the same Ultrack options as `cls_2d_pipeline.py`, plus `--power`,
+`--disappear_weight`, `--appear_weight`, `--division_weight`, `--max_neighbors`,
+`--distance_weight` and `--min_frontier`. Settings left out keep Ultrack's defaults.
+
+```bash
+python scripts/cls/ultrack_from_labels.py <run>/cellpose_labels.tif <out_dir> --power 2
+```
+
+**Outputs:** `tracks.csv`, `tracked_labels.tif`, `ctc/01_RES/` and `settings.json`.
+
+### `jobs/ultrack_one_at_a_time_sweep.sh` and `collect_sweep_scores.py`: one setting at a time
+
+**What they do:** the job runs 20 Ultrack runs as a Slurm array. Each one changes
+**one** setting (`max_distance`, `min_area`, `power` or `disappear_weight`) from
+the baseline and is scored against the ground truth. `collect_sweep_scores.py`
+then combines the scores into one table.
+
+```bash
+sbatch jobs/ultrack_one_at_a_time_sweep.sh <labels.tif> <sweep_dir> <gt_dir|none> [baseline options]
+python scripts/cls/collect_sweep_scores.py <sweep_dir> --baseline <baseline>/scores.csv
+```
+
+**Outputs:** one folder per run (for example `<sweep_dir>/power_2/`) and
+`<sweep_dir>/sweep_scores.csv`.
+
+### `make_ultrack_grid.py`, `jobs/ultrack_grid.sh` and `compare_grid_scores.py`: combinations of settings
+
+**What they do:**
+
+1. `make_ultrack_grid.py` writes every combination of the values given with
+   `--param` to `configs.csv` and `configs.txt`. List the current value first,
+   so configuration `c000` is the reference.
+2. `jobs/ultrack_grid.sh` runs each configuration on every region in a regions
+   file. Each line of that file has a region name, its labels file and its
+   ground-truth folder (or `none`).
+3. `compare_grid_scores.py` compares the runs across regions and picks one
+   configuration with a fixed rule: the highest mean CTB, no region more than
+   0.01 below the reference, and ties going to the fewest changes. It also runs
+   a leave-one-region-out check.
+
+```bash
+python scripts/cls/make_ultrack_grid.py <grid_dir> --param power 4 2 1 --param max_distance 35 25 50
+sbatch --array=0-8%10 jobs/ultrack_grid.sh <grid_dir> <regions.txt>
+python scripts/cls/compare_grid_scores.py <grid_dir> --reference <grid name>/c000
+```
+
+**Outputs:** `<grid_dir>/<config_id>/<region>/` for each run, and
+`grid_all_scores.csv`, `grid_summary.csv` and `recommended_settings.json`.
+Scores are on the regions used to choose the settings, so they are not an
+independent test on a new movie.
+
 ## Setup notes (macOS)
 
 Install the packages in a conda environment. Two problems came up during setup:
