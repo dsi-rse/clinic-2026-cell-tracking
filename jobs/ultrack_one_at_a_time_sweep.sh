@@ -13,7 +13,7 @@
 # result with ctc_evaluate. Only Ultrack runs, so no GPU is needed.
 #
 # Usage (submit from the repository root, in a shell where `micromamba activate` works):
-#   sbatch jobs/ultrack_sweep.sh <labels.tif> <sweep_dir> <gt_dir|none> [baseline options]
+#   sbatch jobs/ultrack_one_at_a_time_sweep.sh <labels.tif> <sweep_dir> <gt_dir|none> [baseline options]
 #
 #   <labels.tif>  Cellpose labels from the baseline run (cellpose_labels.tif)
 #   <sweep_dir>   one subfolder per setting is written here, e.g. <sweep_dir>/power_2
@@ -25,7 +25,7 @@
 # Optional variables: ULTRACK_ENV, EVAL_ENV, REPO_ROOT (same as ultrack_cellpose.sh).
 set -e
 
-USAGE="usage: sbatch jobs/ultrack_sweep.sh <labels.tif> <sweep_dir> <gt_dir|none> [baseline options]"
+USAGE="usage: sbatch jobs/ultrack_one_at_a_time_sweep.sh <labels.tif> <sweep_dir> <gt_dir|none> [baseline options]"
 LABELS=${1:?$USAGE}
 SWEEP_DIR=${2:?$USAGE}
 GT=${3:?$USAGE}

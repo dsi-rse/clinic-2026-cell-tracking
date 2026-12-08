@@ -1,9 +1,7 @@
 """Compare an Ultrack grid across regions and pick one recommended configuration.
 
 Reads <grid_dir>/configs.csv and <grid_dir>/<config_id>/<region>/scores.csv
-(written by make_ultrack_grid.py and jobs/ultrack_grid.sh). Several grid folders
-can be compared at once, for example one per Cellpose model; each run is then
-named <grid folder name>/<config_id>, e.g. cyto3/c000.
+(written by make_ultrack_grid.py and jobs/ultrack_grid.sh).
 
 Selection rule (decided before looking at the results):
   1. drop runs that are missing a region, or that score more than --max_loss
@@ -12,9 +10,7 @@ Selection rule (decided before looking at the results):
   3. of the runs within --tie of that mean, pick the one that changes the fewest
      settings from the reference (then the one with the higher mean CTB).
 
-CTB = (SEG + TRA) / 2, the overall Cell Tracking Benchmark score.
-
-Example:
+Example usaage:
   python scripts/cls/compare_grid_scores.py \
       runs/ultrack/CLS-grid/cyto3 runs/ultrack/CLS-grid/cyto2 --reference cyto3/c000
 """
@@ -27,6 +23,7 @@ import pandas as pd
 
 METRICS = ["DET", "SEG", "TRA", "CTB"]
 TOP_N = 10
+MIN_VALUES_TO_COMPARE = 2
 
 
 def parse_args():
@@ -49,7 +46,9 @@ def parse_args():
         help="mean-CTB difference treated as a tie (default 0.005)",
     )
     p.add_argument(
-        "--out_dir", type=Path, help="where to save the tables (default: first grid_dir)"
+        "--out_dir",
+        type=Path,
+        help="where to save the tables (default: first grid_dir)",
     )
     return p.parse_args()
 
@@ -106,9 +105,13 @@ def main():
     params = [c for c in configs.columns if c not in ("grid", "config_id", "options")]
     metrics = [m for m in METRICS if m in results.columns]
     if "CTB" not in results.columns:
-        raise SystemExit("scores.csv has no SEG and TRA columns, so CTB can't be computed")
+        raise SystemExit(
+            "scores.csv has no SEG and TRA columns, so CTB can't be computed"
+        )
     if a.reference not in configs.index:
-        raise SystemExit(f"reference '{a.reference}' not found; runs look like cyto3/c000")
+        raise SystemExit(
+            f"reference '{a.reference}' not found; runs look like cyto3/c000"
+        )
     results.to_csv(out_dir / "grid_all_scores.csv", index=False)
 
     # 1. One row per run: CTB in each region, its mean and its worst change
@@ -131,9 +134,11 @@ def main():
     print(summary.head(TOP_N).round(3).to_string())
 
     # 2. Which values of each setting score best, averaged over everything else
-    print("\nMean CTB for each value of each setting (averaged over all other settings):")
+    print(
+        "\nMean CTB for each value of each setting (averaged over all other settings):"
+    )
     for name in ["grid", *params]:
-        if results[name].nunique() < 2:
+        if results[name].nunique() < MIN_VALUES_TO_COMPARE:
             continue
         effect = results.pivot_table(index=name, columns="region", values="CTB")
         effect["all"] = effect.mean(axis=1)
@@ -147,12 +152,16 @@ def main():
     table = pair.pivot_table(index=["region", "run"], values=metrics)[metrics]
     print(f"\nRecommended: {chosen}   ({configs.loc[chosen, 'options']})")
     if chosen == a.reference:
-        print("No run beat the reference by more than the tie margin; keep the reference.")
+        print(
+            "No run beat the reference by more than the tie margin; keep the reference."
+        )
     print(table.round(3).to_string())
 
     # 4. Leave-one-region-out check: choose without a region, then score on it
     if len(regions) > 1:
-        print("\nLeave-one-region-out check (settings chosen WITHOUT the region shown):")
+        print(
+            "\nLeave-one-region-out check (settings chosen WITHOUT the region shown):"
+        )
         for region in regions:
             others = [r for r in regions if r != region]
             pick = choose(ctb[others], a.reference, n_changed, a.max_loss, a.tie)

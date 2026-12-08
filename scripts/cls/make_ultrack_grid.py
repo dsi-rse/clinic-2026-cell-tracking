@@ -67,7 +67,9 @@ def main():
     rows = []
     for i, values in enumerate(itertools.product(*value_lists)):
         options = " ".join(f"--{n} {v}" for n, v in zip(names, values))
-        rows.append({"config_id": f"c{i:03d}", **dict(zip(names, values)), "options": options})
+        rows.append(
+            {"config_id": f"c{i:03d}", **dict(zip(names, values)), "options": options}
+        )
     configs = pd.DataFrame(rows)
 
     a.grid_dir.mkdir(parents=True, exist_ok=True)
@@ -80,7 +82,9 @@ def main():
     print("c000 is the reference (the first value of every setting).")
     print(f"Submit with: sbatch --array=0-{len(rows) - 1}%10 jobs/ultrack_grid.sh ...")
     if len(rows) > MANY_CONFIGS:
-        print(f"Warning: more than {MANY_CONFIGS} configurations; consider fewer values.")
+        print(
+            f"Warning: more than {MANY_CONFIGS} configurations; consider fewer values."
+        )
 
 
 if __name__ == "__main__":

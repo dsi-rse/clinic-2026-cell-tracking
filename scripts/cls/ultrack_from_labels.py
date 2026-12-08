@@ -46,12 +46,8 @@ def parse_args():
     )
     # Other Ultrack settings that may be worth testing in a grid.
     # They default to None, which keeps Ultrack's own value.
-    p.add_argument(
-        "--appear_weight", type=float, help="penalty for starting a track"
-    )
-    p.add_argument(
-        "--division_weight", type=float, help="penalty for a cell division"
-    )
+    p.add_argument("--appear_weight", type=float, help="penalty for starting a track")
+    p.add_argument("--division_weight", type=float, help="penalty for a cell division")
     p.add_argument(
         "--max_neighbors",
         type=int,

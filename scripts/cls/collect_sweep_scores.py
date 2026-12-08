@@ -1,6 +1,6 @@
 """Collect the scores of an Ultrack sweep into one table.
 
-Reads <sweep_dir>/<setting>_<value>/scores.csv (written by jobs/ultrack_sweep.sh),
+Reads <sweep_dir>/<setting>_<value>/scores.csv (written by jobs/ultrack_one_at_a_time_sweep.sh),
 adds the setting and value as columns, and saves <sweep_dir>/sweep_scores.csv.
 If a baseline scores.csv is given, it adds each run's change from the baseline.
 
