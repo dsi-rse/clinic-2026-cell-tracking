@@ -9,8 +9,8 @@ with `python -m pip install -e . --no-deps`.
 
 ```bash
 python scripts/ultrack/run_segmentation_parameters.py plan \
-  --ctc-root /net/spaces/clinic/CLS/DSC_CTC/ctc \
-  --baseline-run-root /net/spaces/clinic/CLS/DSC_CTC/runs/ultrack \
+  --ctc-root <CTC_ROOT>/ctc \
+  --baseline-run-root <CTC_ROOT>/runs/ultrack \
   --plan config/experiments/parameter-plan.json
 ```
 
@@ -39,7 +39,7 @@ Output paths should remain outside Git. Define shared shell variables:
 
 ```bash
 export PARAM_PLAN="$PWD/config/experiments/parameter-plan.json"
-export PARAM_OUT=/net/spaces/clinic/CLS/DSC_CTC/runs/ultrack/parameter-analysis
+export PARAM_OUT=<CTC_ROOT>/runs/ultrack/parameter-analysis
 ```
 
 ## Generate new segmentation labels only when needed

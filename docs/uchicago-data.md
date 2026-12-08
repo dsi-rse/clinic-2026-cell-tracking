@@ -4,13 +4,10 @@ The project may use selected time-lapse stem-cell movies provided by Amanda's gr
 
 ## Cluster location
 
-Mentor: replace the placeholder below with the approved shared cluster path before student onboarding.
-
-```text
-<CLUSTER_PATH_TO_AMANDA_DATA>
-```
-
-Also copy `config/data_paths.example.yaml` to the ignored file `config/data_paths.yaml` and enter the same path there.
+The movies are in an approved shared directory on the DSI cluster. Its path is
+shared with team members directly and is not committed. Copy
+`config/data_paths.example.yaml` to the ignored file `config/data_paths.yaml` and
+enter the path as `amanda_data_root`.
 
 ## Access and use
 

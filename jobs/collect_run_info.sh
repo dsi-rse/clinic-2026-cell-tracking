@@ -4,6 +4,7 @@
 #   bash collect_run_info.sh <dataset> <job id> [<job id> ...]
 #   e.g. bash collect_run_info.sh Fluo-N2DL-HeLa 2169821 2169971 2170072 <segeval id> <trackeval id>
 # Writes run_info_<dataset>.txt in the current folder. It only reads files; it changes nothing.
+set -e
 
 DS=${1:?usage: bash collect_run_info.sh <dataset> <job id> [<job id> ...]}
 shift
@@ -11,6 +12,9 @@ JOBIDS=("$@")
 source ./datasets.sh "$DS" || exit 1
 OUT=run_info_${DS}.txt
 
+# The report is best-effort: a missing file or tool is written into the report
+# instead of stopping the collection, so errors are allowed inside this block.
+set +e
 {
 echo "##### dataset / settings"
 echo "dataset=$DS th_seed=$TH_SEED th_cell=$TH_CELL scale=$SCALE batch=$BS fuse_z_seeds=$FUSE artifact_correction=$AC"
@@ -61,5 +65,6 @@ done
 echo; echo "##### summary"
 "$SEG_PY" "$SCRIPTS_DIR/summarize_scores.py" "$DS" --seg_eval_dir "$SEG_METRICS" --track_dir "$TRACK_METRICS" 2>&1
 } > "$OUT" 2>&1
+set -e
 
 echo "Wrote $(pwd)/$OUT"

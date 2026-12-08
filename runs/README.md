@@ -52,4 +52,4 @@ Made with `jobs/ultrack_sweep.sh` in the `environments/ultrack.yaml` and
 
 ## KIT-GE (3) runs
 
-`*_kitge3_*` folders: see the KIT-GE (3) setup notes in `docs/`.
+`*_kitge3_*` folders: see the KIT-GE (3) [setup](../docs/kit-ge-3/setup.md) and [evaluation](../docs/kit-ge-3/evaluation.md) notes.

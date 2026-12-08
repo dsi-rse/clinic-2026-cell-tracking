@@ -1,5 +1,42 @@
 # Scripts
 
+## Script index
+
+Every script, grouped by method. Shared functions live in `src/cell_tracking/`. Run scripts from the repository root.
+
+| Script | What it does | Full instructions |
+| --- | --- | --- |
+| [`annotation/segment_crop.py`](annotation/segment_crop.py) | Crop a 2D time-lapse movie and segment every frame with Cellpose 4. | [annotation README](annotation/README.md) |
+| [`annotation/annotate_ground_truth.py`](annotation/annotate_ground_truth.py) | Open napari to hand-correct tracking labels into a ground truth. | [annotation README](annotation/README.md) |
+| [`annotation/export_ground_truth.py`](annotation/export_ground_truth.py) | Export hand-corrected labels as a Cell Tracking Challenge ground truth. | [annotation README](annotation/README.md) |
+| [`annotation/crop_2d_movie.py`](annotation/crop_2d_movie.py) | Crop selected frames and a region from a TYX TIFF movie. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
+| [`annotation/initialize_tracking_draft.py`](annotation/initialize_tracking_draft.py) | Transfer clear Ultrack IDs onto corrected segmentation boundaries. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
+| [`annotation/open_annotation_napari.py`](annotation/open_annotation_napari.py) | Open the CLS crop, corrected masks and draft tracks in napari for editing; saves on close. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
+| [`annotation/export_provisional_ctc.py`](annotation/export_provisional_ctc.py) | Export the CLS annotation and one result as a provisional CTC dataset. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
+| [`embedtrack/run_pretrained.py`](embedtrack/run_pretrained.py) | Run a pretrained EmbedTrack (KIT-Loe-GE) model on a CTC training dataset. | this page |
+| [`embedtrack/visualize_tracks.py`](embedtrack/visualize_tracks.py) | Overlay CTC-format tracking results on the raw frames. | this page |
+| [`embedtrack/overlay_movie.py`](embedtrack/overlay_movie.py) | Overlay EmbedTrack masks and trajectories on the raw movie. | this page |
+| [`embedtrack/compare_with_gt.py`](embedtrack/compare_with_gt.py) | Overlay EmbedTrack predictions and ground-truth outlines on the raw frames. | this page |
+| [`embedtrack/train_gowt1_smoke.sh`](embedtrack/train_gowt1_smoke.sh) | Slurm job: short EmbedTrack training run on GOWT1 to check the GPU environment. | this page |
+| [`kit-ge-3/segment_only.py`](kit-ge-3/segment_only.py) | Segment CTC sequences with a pretrained KIT-GE (3) model, without scoring. | this page |
+| [`kit-ge-3/seg_to_tracks.py`](kit-ge-3/seg_to_tracks.py) | Make a DET-scorable copy of segmentation masks for py-ctcmetrics. | this page |
+| [`kit-ge-3/seg_3d_check.py`](kit-ge-3/seg_3d_check.py) | Compute SEG for 3D datasets whose ground truth is given as 2D slices. | this page |
+| [`kit-ge-3/summarize_scores.py`](kit-ge-3/summarize_scores.py) | Per-sequence and mean scores, OP_CSB and OP_CTB, from evaluation CSVs. | this page |
+| [`kit-ge-3/ctc_viz.py`](kit-ge-3/ctc_viz.py) | Colour, overlay and movie views of any CTC-format result. | this page |
+| [`ultrack/ultrack_smoke_test.py`](ultrack/ultrack_smoke_test.py) | Run a small Ultrack smoke test on consecutive segmentation masks. | [Ultrack setup](../docs/ultrack/ultrack-setup.md) |
+| [`ultrack/run_2d_benchmark.py`](ultrack/run_2d_benchmark.py) | 2D segmentation (watershed, Cellpose or StarDist) to Ultrack benchmark. | this page |
+| [`ultrack/run_2d_ensemble.py`](ultrack/run_2d_ensemble.py) | Combine saved 2D segmentations and run Ultrack. | this page |
+| [`ultrack/run_segmentation_parameters.py`](ultrack/run_segmentation_parameters.py) | Run 2D parameter experiments stage by stage, with resume support. | [runner guide](../docs/ultrack/segmentation-parameter-runner.md) |
+| [`ultrack/run_3d_cellpose.py`](ultrack/run_3d_cellpose.py) | Cellpose 4 segmentation of 3D CTC frames. | [Ultrack 3D README](ultrack/README.md) |
+| [`ultrack/track_3d_labels.py`](ultrack/track_3d_labels.py) | Track saved 3D masks with Ultrack without rerunning Cellpose. | [Ultrack 3D README](ultrack/README.md) |
+| [`ultrack/evaluate_ctc_result.py`](ultrack/evaluate_ctc_result.py) | Validate and score one complete CTC-format result (DET, SEG, TRA, OP_CTB). | this page |
+| [`ultrack/evaluate_reviewed_subset.py`](ultrack/evaluate_reviewed_subset.py) | Score an Ultrack result against the reviewed CLS annotation subset. | [CLS 2D annotation](../docs/ultrack/cls-2d-annotation.md) |
+| [`ultrack/render_ctc_overlay.py`](ultrack/render_ctc_overlay.py) | Render a 2D prediction-versus-ground-truth overlay movie. | this page |
+| [`ultrack/sweep_max_distance.py`](ultrack/sweep_max_distance.py) | Track the same labels with Ultrack at several max_distance values. | [Gardel sweep record](../docs/ultrack/gardel-max-distance-sweep.md) |
+| [`ultrack/summarize_sweep.py`](ultrack/summarize_sweep.py) | Combine the scores of every run in a sweep into one table. | [Gardel sweep record](../docs/ultrack/gardel-max-distance-sweep.md) |
+
+## Segmentation parameter runner
+
 `ultrack/run_segmentation_parameters.py` runs explicit 2D parameter experiments in
 generation, tracking, and evaluation stages, with resume support. See the
 [runner guide](../docs/ultrack/segmentation-parameter-runner.md) for environment-specific
@@ -30,17 +67,6 @@ Add `--labels-only` for segmentation inspection without tracking. The run report
 
 Inspect crowded regions: enclosed background between touching cells can also
 be filled.
-
-Add reproducible scripts here for:
-
-- downloading and verifying public CTC training data;
-- converting image formats and axis orders;
-- launching method-specific jobs;
-- converting outputs to CTC format;
-- running official metrics; and
-- generating final comparison tables and figures.
-
-Scripts should accept paths and parameters as arguments or configuration values. Do not hard-code a student's personal directory.
 
 ## Ultrack CTC evaluation
 

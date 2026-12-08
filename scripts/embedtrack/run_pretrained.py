@@ -7,7 +7,7 @@ Predictions are moved from the shared dataset folder into the results folder:
 
 Example (HeLa data, GOWT1 model):
     python run_pretrained.py --dataset Fluo-N2DL-HeLa --model-dataset Fluo-N2DH-GOWT1 \
-        --raw-root /net/spaces/clinic/CLS/DSC_CTC/ctc --models-root KIT-Loe-GE/models \
+        --raw-root <CTC_ROOT>/ctc --models-root KIT-Loe-GE/models \
         --results-root results
 """
 

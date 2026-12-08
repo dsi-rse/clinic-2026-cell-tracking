@@ -1,23 +1,19 @@
+# Common project commands. Run from the repository root.
+# Optional local settings can go in an untracked .env file (see .env.example).
+-include .env
 
-# general
-mkfile_path := $(abspath $(firstword $(MAKEFILE_LIST)))
-current_dir := $(notdir $(patsubst %/,%,$(dir $(mkfile_path))))
-current_abs_path := $(subst Makefile,,$(mkfile_path))
+.PHONY: lint test segmentation-parameters
 
-# pipeline constants
-# PROJECT_NAME
-project_name := "cell-tracking-clinic"
-project_dir := "$(current_abs_path)"
+# Check style and formatting with the ruff version pinned in .pre-commit-config.yaml.
+lint:
+	ruff check .
+	ruff format --check .
 
-# environment variables
-include .env
+# Run the unit tests (needs the dev dependencies from pyproject.toml).
+test:
+	PYTHONPATH=src pytest
 
-
-
-open-ssh-login-node:
-	code --remote ssh-remote+fe.ds ~/cell-tracking-clinic
-
-.PHONY: segmentation-parameters
+# Run 2D segmentation parameter experiments. Pass options through ARGS, e.g.
+#   make segmentation-parameters ARGS="--help"
 segmentation-parameters:
 	python scripts/ultrack/run_segmentation_parameters.py $(ARGS)
-
