@@ -8,6 +8,7 @@
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x_%j.out
 #SBATCH --error=logs/%x_%j.err
+set -e
 
 REPO_ROOT=${REPO_ROOT:-$HOME/clinic-2026-cell-tracking}
 source /opt/conda/etc/profile.d/conda.sh
