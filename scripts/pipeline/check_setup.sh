@@ -59,13 +59,17 @@ if tracks; then
         pass "licence file $LICENSE_FILE"
         echo "  ... starting Gurobi with this licence (can take a minute)"
         status=0
-        gurobi_log=$(timeout 180 micromamba run -n "$ULTRACK_ENV" ultrack check_gurobi 2>&1) ||
+        # Starts a Gurobi environment directly with gurobipy, which checks the
+        # licence. (Ultrack's own `ultrack check_gurobi` command also loads
+        # napari, which fails on a login node without a display.)
+        gurobi_test="import gurobipy; gurobipy.Env().dispose(); print('Gurobi environment created successfully.')"
+        gurobi_log=$(timeout 180 micromamba run -n "$ULTRACK_ENV" python -c "$gurobi_test" 2>&1) ||
             status=$?
         if grep -q "environment created successfully" <<<"$gurobi_log"; then
-            pass "Gurobi licence accepted (ultrack check_gurobi)"
+            pass "Gurobi licence accepted"
         elif [[ "$status" -eq 124 ]]; then
             fail "Gurobi check gave no answer within 3 minutes" \
-                "check this node can reach Gurobi's licence server; run 'micromamba run -n $ULTRACK_ENV ultrack check_gurobi'"
+                "check this node can reach Gurobi's licence server: micromamba run -n $ULTRACK_ENV python -c \"$gurobi_test\""
         else
             fail "Gurobi did not start with this licence: $(tail -n 1 <<<"$gurobi_log")" \
                 "see 'Configure Gurobi' in docs/ultrack/ultrack-setup.md"

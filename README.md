@@ -296,7 +296,7 @@ OP_CTB about 0.932 and AOGM about 1222.5.
 | `Cannot activate, prefix does not exist` in a log | An environment is missing | `make setup` |
 | `make check`: `OUT ... already holds frames or segmentation` | `OUT` was used before | Choose a new `OUT`, or delete the old one |
 | `make check`: `tracking ... already has results` | Tracking already ran in this `OUT` | Add `TRACK_NAME=<new name>` |
-| `make check`: Gurobi did not start | The licence is missing, expired or cannot reach Gurobi's server | Run `micromamba run -n cell-tracking-ultrack ultrack check_gurobi` and see [Configure Gurobi](docs/ultrack/ultrack-setup.md#configure-gurobi-for-cluster-use) |
+| `make check`: Gurobi did not start | The licence is missing, expired or cannot reach Gurobi's server | The message shows Gurobi's own error; see [Configure Gurobi](docs/ultrack/ultrack-setup.md#configure-gurobi-for-cluster-use) |
 | `sacct` shows `OUT_OF_MEMORY` or `TIMEOUT` | The movie is larger than the default requests allow | Crop it, or add `SBATCH_ARGS="--mem=128G --time=24:00:00"` |
 | Cellpose fails to download a model in the job | Compute nodes cannot reach the internet | Run `make setup` on the login node, or set `CELLPOSE_LOCAL_MODELS_PATH` to a shared model folder |
 
