@@ -104,3 +104,38 @@ evaluate:
 #   make segmentation-parameters ARGS="--help"
 segmentation-parameters:
 	PYTHONPATH=src python scripts/ultrack/run_segmentation_parameters.py $(ARGS)
+
+# ----------------------------------------------------------------------- docker
+# Docker (see "Docker" in README.md): the tests, code checks and CPU-only steps,
+# on any computer. The GPU pipeline above runs on the cluster instead.
+DOCKER_RUN := docker compose run --rm cell-tracking-clinic
+# Any 2D Cell Tracking Challenge training dataset, downloaded into data/ctc/, and
+# one of its sequences. Choose others on the command line, e.g.
+#   make docker-demo CTC_DATA=data/ctc/Fluo-N2DL-HeLa SEQ=02
+CTC_DATA ?= data/ctc/Fluo-N2DH-GOWT1
+SEQ ?= 01
+DEMO ?= output/docker-demo/$(notdir $(CTC_DATA))_$(SEQ)
+
+.PHONY: docker-build docker-test docker-demo
+
+# Build the image (once, or after the dependencies change).
+docker-build:
+	docker compose build
+
+# Run the code checks and unit tests inside the image.
+docker-test:
+	$(DOCKER_RUN) pre-commit run --all-files
+	$(DOCKER_RUN) pytest
+
+# The CPU steps of the workflow on one CTC sequence (a few minutes):
+# 1. how far cells move, from the reference tracking annotation;
+# 2. the CTC silver-truth segmentation as a result without tracking
+#    (the way Cellpose alone is scored);
+# 3. its scores against the reference annotation, as in `make evaluate`.
+docker-demo:
+	$(DOCKER_RUN) python scripts/cls/cell_motion_stats.py $(CTC_DATA)/$(SEQ)_GT/TRA \
+		--max_distance 15 --out_csv $(DEMO)/gt_motion.csv
+	$(DOCKER_RUN) python scripts/cls/labels_to_ctc.py res $(CTC_DATA)/$(SEQ)_ST/SEG \
+		$(DEMO)/silver_truth --single_frame --sequence $(SEQ)
+	$(DOCKER_RUN) python scripts/ultrack/evaluate_ctc_result.py \
+		--ground-truth-dir $(CTC_DATA)/$(SEQ)_GT --result-dir $(DEMO)/silver_truth/$(SEQ)_RES

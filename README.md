@@ -46,6 +46,8 @@ These cannot be automated and must be in place before anything runs:
    ([KIT-GE (3) setup](docs/kit-ge-3/setup.md)).
 5. For the manual annotation step only: a laptop with a display to run napari
    ([annotation README](scripts/annotation/README.md)).
+6. For the Docker checks only: Docker Desktop, and one 2D CTC training dataset in `data/ctc/`
+   (see [Docker](#docker-tests-checks-and-cpu-steps)).
 
 ### Setup
 
@@ -96,6 +98,54 @@ make lint   # ruff check and format check
 make test   # unit tests in tests/
 pre-commit run --all-files
 ```
+
+### Docker (tests, checks and CPU steps)
+
+The Docker image runs the code checks, the unit tests and the steps of the
+workflow that need no GPU, on any computer. Segmentation and tracking need a
+GPU and run on the DSI cluster; see
+[Run the tracking pipeline on a new movie](#run-the-tracking-pipeline-on-a-new-movie).
+
+**Prerequisites**
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- A 2D CTC **training** dataset, which should be downloaded from the
+  [CTC 2D datasets page](https://celltrackingchallenge.net/2d-datasets/),
+  unzipped so that `data/ctc/<dataset>/<sequence>_GT` and `.../<sequence>_ST` exist
+  (team members can copy it from the project's CTC data folder on the cluster).
+  The demo uses Fluo-N2DH-GOWT1 by default; any other 2D training dataset
+  works with `CTC_DATA=` (see below). `data/` is ignored by Git.
+
+**Get the data** (from the repository root). Download a 2D training dataset, unzip it,
+and place its folder in `data/ctc`, for example:
+
+```bash
+mkdir -p data/ctc
+cp -r ~/Downloads/Fluo-N2DH-GOWT1 data/ctc
+ls data/ctc/Fluo-N2DH-GOWT1      # should list 01, 01_GT, 01_ST, 02, 02_GT, 02_ST
+```
+
+**Run** (from the repository root)
+
+```bash
+make docker-build    # build the image (once)
+make docker-test     # code checks and unit tests
+make docker-demo    # CPU steps of the workflow on data/ctc/Fluo-N2DH-GOWT1, sequence 01
+```
+
+`make docker-demo` works with any 2D CTC training dataset. To choose another dataset 
+or sequence, use the following format:
+
+```bash
+make docker-demo CTC_DATA=data/ctc/<dataset> SEQ=<sequence>
+# for example: make docker-demo CTC_DATA=data/ctc/Fluo-N2DL-HeLa SEQ=02
+```
+
+It measures how far cells move in the reference tracking annotation, scores the CTC
+silver-truth segmentation without tracking (the way Cellpose alone is scored) and
+saves the scores to `output/docker-demo/<dataset>_<sequence>/silver_truth/evaluation/`.
+For GOWT1 sequence 01 the demo should give DET 0.998, SEG 0.932, TRA 0.869 and OP_CTB 0.901.
+These scores check that the demo reproduces; they are not results of our pipeline.
 
 ## Run the tracking pipeline on a new movie
 
@@ -324,13 +374,14 @@ OP_CTB about 0.932 and AOGM about 1222.5.
 | `tests/` | Unit tests run with `pytest` |
 | `external/` | Untracked clones of third-party method repositories; see [`external/README.md`](external/README.md) |
 | `output/` | Untracked local outputs; ignored by Git |
+| `data/` | Untracked local datasets for the Docker demo (e.g. `data/ctc/<dataset>`); ignored by Git |
 
 Files at the root:
 
 | File | Purpose |
 | --- | --- |
 | `pyproject.toml` | Package metadata, dependencies and ruff/pytest settings |
-| `Makefile` | Tracking pipeline (`setup`, `check`, `run-pipeline`, `segment`, `track`, `evaluate`), `lint`, `test` and `segmentation-parameters` |
+| `Makefile` | Tracking pipeline (`setup`, `check`, `run-pipeline`, `segment`, `track`, `evaluate`), `lint`, `test`, `segmentation-parameters`, and Docker (`docker-build`, `docker-test`, `docker-demo`) |
 | `.pre-commit-config.yaml` | Ruff lint and format hooks run before each commit |
 | `.github/` | CI workflow (pre-commit and pytest on pull requests) and the clinic issue template |
 | `.devcontainer/` | VS Code dev container settings |
@@ -338,6 +389,9 @@ Files at the root:
 | `DataPolicy.md` | Clinic rules for confidential and non-confidential data |
 | `AGENTS.md`, `CLAUDE.md` | Clinic instructions for coding assistants used on this repo |
 | `LICENSE` | Licence for the project code |
+| `Dockerfile` | Docker image for the code checks, tests and CPU-only steps (see [Docker](#docker-tests-checks-and-cpu-steps)) |
+| `docker-compose.yaml` | How to run that image with the repository mounted; also used by the dev container |
+| `.dockerignore` | Files kept out of the Docker image (data, outputs, `.git`) |
 
 ## Development process
 
