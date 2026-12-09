@@ -1,0 +1,9 @@
+# Used by `docker compose`, the Makefile and the VS Code dev container (.devcontainer/devcontainer.json).
+services:
+  cell-tracking-clinic:
+    build: .
+    image: cell-tracking-clinic
+    volumes:
+      - .:/project # your copy of the repository, shared with the container
+    working_dir: /project
+    command: sleep infinity # keeps the container running for the dev container

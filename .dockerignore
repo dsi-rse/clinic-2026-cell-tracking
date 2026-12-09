@@ -1,0 +1,10 @@
+# Files not copied into the image (the repository is mounted at /project when the container runs)
+.git
+.venv
+data
+output
+**/__pycache__
+**/.ipynb_checkpoints
+*.tif
+*.tiff
+*.zarr

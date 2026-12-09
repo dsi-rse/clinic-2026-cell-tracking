@@ -13,6 +13,7 @@ Example:
 """
 
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -26,13 +27,33 @@ LOW_IOU = 0.2
 def parse_args():
     """Parse command-line arguments."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("labels", type=Path, help="T x Y x X tracked labels TIFF")
+    p.add_argument(
+        "labels",
+        type=Path,
+        help="T x Y x X label TIFF, or a folder of one TIFF per frame",
+    )
     p.add_argument("--frames", default="all", help="'all' or 'a:b' (b exclusive)")
     p.add_argument("--max_distance", type=float, default=15.0, help="Ultrack setting")
     p.add_argument(
         "--out_csv", type=Path, help="per-cell table (default: next to labels)"
     )
     return p.parse_args()
+
+
+def read_labels(path):
+    """Read a T x Y x X label TIFF, or a folder with one TIFF per frame.
+
+    A folder is read in name order, e.g. a CTC folder of man_trackTTT.tif files.
+    """
+    if not path.is_dir():
+        return tifffile.imread(str(path))
+    files = sorted(path.glob("*.tif"))
+    numbers = [int(re.sub(r"\D", "", f.stem) or -1) for f in files]
+    if not files or numbers != list(range(numbers[0], numbers[0] + len(files))):
+        raise SystemExit(
+            f"{path} needs .tif files numbered without gaps (frame 0, 1, ...)"
+        )
+    return np.stack([tifffile.imread(str(f)) for f in files])
 
 
 def cell_props(frame):
@@ -47,7 +68,7 @@ def cell_props(frame):
 def main():
     """Compute and summarize frame-to-frame motion."""
     a = parse_args()
-    labels = tifffile.imread(str(a.labels))
+    labels = read_labels(a.labels)
     if a.frames != "all":
         start, stop = (int(s) if s else None for s in a.frames.split(":"))
         labels = labels[start:stop]
@@ -75,6 +96,7 @@ def main():
     moves = pd.DataFrame(rows)
     moves["displacement_per_diameter"] = moves["displacement"] / moves["diameter"]
     out_csv = a.out_csv or a.labels.with_name(a.labels.stem + "_motion.csv")
+    out_csv.parent.mkdir(parents=True, exist_ok=True)
     moves.to_csv(out_csv, index=False, float_format="%.3f")
 
     n = len(moves)

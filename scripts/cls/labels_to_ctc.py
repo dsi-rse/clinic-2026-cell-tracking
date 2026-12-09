@@ -19,6 +19,7 @@ Examples:
 """
 
 import argparse
+import re
 from pathlib import Path
 
 import numpy as np
@@ -34,7 +35,11 @@ def parse_args():
     """Parse command-line arguments."""
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("mode", choices=["gt", "res"])
-    p.add_argument("labels", type=Path, help="T x Y x X label TIFF")
+    p.add_argument(
+        "labels",
+        type=Path,
+        help="T x Y x X label TIFF, or a folder of one TIFF per frame",
+    )
     p.add_argument("out_dir", type=Path, help="writes 01_GT/ or 01_RES/ in here")
     p.add_argument("--frames", default="all", help="'all' or 'a:b' (b exclusive)")
     p.add_argument("--sequence", default="01", help="sequence name in folder names")
@@ -42,6 +47,22 @@ def parse_args():
     p.add_argument("--tracks_csv", type=Path, help="res: Ultrack tracks.csv")
     p.add_argument("--single_frame", action="store_true", help="res: one-frame tracks")
     return p.parse_args()
+
+
+def read_labels(path):
+    """Read a T x Y x X label TIFF, or a folder with one TIFF per frame.
+
+    A folder is read in name order, e.g. a CTC folder of man_trackTTT.tif files.
+    """
+    if not path.is_dir():
+        return tifffile.imread(str(path))
+    files = sorted(path.glob("*.tif"))
+    numbers = [int(re.sub(r"\D", "", f.stem) or -1) for f in files]
+    if not files or numbers != list(range(numbers[0], numbers[0] + len(files))):
+        raise SystemExit(
+            f"{path} needs .tif files numbered without gaps (frame 0, 1, ...)"
+        )
+    return np.stack([tifffile.imread(str(f)) for f in files])
 
 
 def select_frames(labels, spec):
@@ -159,7 +180,7 @@ def write_track_file(path, tracks):
 def main():
     """Convert and write the CTC folders."""
     a = parse_args()
-    labels = tifffile.imread(str(a.labels))
+    labels = read_labels(a.labels)
     if labels.ndim != MOVIE_NDIM:
         raise SystemExit(f"expected T x Y x X labels, got shape {labels.shape}")
     labels, first = select_frames(labels, a.frames)
