@@ -6,7 +6,7 @@ trajectory of every track.
 
 Example (from the repository root):
     PYTHONPATH=src python scripts/embedtrack/visualize_tracks.py \
-        --raw <CTC_ROOT>/Fluo-N2DL-HeLa/02 \
+        --raw <CTC_ROOT>/ctc/Fluo-N2DL-HeLa/02 \
         --res external/EmbedTrack/results/Fluo-N2DL-HeLa/KIT-Loe-GE/train/02_RES \
         --out <OUTPUT_DIR>
 """

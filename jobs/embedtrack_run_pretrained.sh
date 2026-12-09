@@ -13,7 +13,7 @@
 set -e
 
 REPO_ROOT=${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}  # submit from the repository root
-CTC_ROOT=${CTC_ROOT:?export CTC_ROOT to the folder holding the CTC datasets}
+CTC_ROOT=${CTC_ROOT:?export CTC_ROOT to the project data folder (datasets in $CTC_ROOT/ctc), as in docs/ultrack/ultrack-reproducibility.md}
 
 DATASET=$1
 MODEL_DATASET=$2
@@ -31,7 +31,7 @@ cd "$REPO_ROOT/external/EmbedTrack"
 # shellcheck disable=SC2086  # SEQUENCES is a space-separated list on purpose
 python "$REPO_ROOT/scripts/embedtrack/run_pretrained.py" \
   --dataset "$DATASET" --model-dataset "$MODEL_DATASET" --sequences $SEQUENCES \
-  --raw-root "$CTC_ROOT" --models-root KIT-Loe-GE/models --results-root results
+  --raw-root "$CTC_ROOT/ctc" --models-root KIT-Loe-GE/models --results-root results
 STATUS=$?
 echo "end: $(date)  exit status: $STATUS"
 exit $STATUS
