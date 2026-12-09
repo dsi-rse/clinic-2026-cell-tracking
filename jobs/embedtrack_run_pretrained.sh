@@ -1,5 +1,5 @@
 #!/bin/bash
-# Usage (from the repo root): sbatch --exclude=k003 jobs/embedtrack_run_pretrained.sh <dataset> <model-dataset> [sequences...]
+# Usage (from the repo root, with CTC_ROOT exported): sbatch --exclude=k003 jobs/embedtrack_run_pretrained.sh <dataset> <model-dataset> [sequences...]
 # Example: sbatch --exclude=k003 jobs/embedtrack_run_pretrained.sh Fluo-N2DL-HeLa Fluo-N2DH-GOWT1 01 02
 #SBATCH --job-name=et_run
 #SBATCH --partition=general
@@ -12,8 +12,8 @@
 #SBATCH --error=logs/%x_%j.err
 set -e
 
-REPO_ROOT=${REPO_ROOT:-$HOME/clinic-2026-cell-tracking}
-CTC_ROOT=${CTC_ROOT:-/net/spaces/clinic/CLS/DSC_CTC/ctc}
+REPO_ROOT=${REPO_ROOT:-${SLURM_SUBMIT_DIR:-$PWD}}  # submit from the repository root
+CTC_ROOT=${CTC_ROOT:?export CTC_ROOT to the project data folder (datasets in $CTC_ROOT/ctc), as in docs/ultrack/ultrack-reproducibility.md}
 
 DATASET=$1
 MODEL_DATASET=$2
@@ -31,7 +31,7 @@ cd "$REPO_ROOT/external/EmbedTrack"
 # shellcheck disable=SC2086  # SEQUENCES is a space-separated list on purpose
 python "$REPO_ROOT/scripts/embedtrack/run_pretrained.py" \
   --dataset "$DATASET" --model-dataset "$MODEL_DATASET" --sequences $SEQUENCES \
-  --raw-root "$CTC_ROOT" --models-root KIT-Loe-GE/models --results-root results
+  --raw-root "$CTC_ROOT/ctc" --models-root KIT-Loe-GE/models --results-root results
 STATUS=$?
 echo "end: $(date)  exit status: $STATUS"
 exit $STATUS

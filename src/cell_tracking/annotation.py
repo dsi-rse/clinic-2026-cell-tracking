@@ -112,6 +112,28 @@ def suggest_track_joins(
     return suggestions
 
 
+def is_near_crop_edge(
+    row: pd.Series, image_shape: tuple[int, int], edge_margin: int
+) -> bool:
+    """Check whether a track position lies within ``edge_margin`` of the crop edge.
+
+    Args:
+        row: One row of ``build_track_table`` with ``y`` and ``x`` columns.
+        image_shape: (height, width) of one frame.
+        edge_margin: Distance in pixels from the edge that counts as the edge.
+
+    Returns:
+        True if the position is within ``edge_margin`` pixels of any edge.
+    """
+    height, width = image_shape
+    return (
+        row.y < edge_margin
+        or row.x < edge_margin
+        or row.y > height - edge_margin
+        or row.x > width - edge_margin
+    )
+
+
 def find_unexplained_tracks(
     table: pd.DataFrame,
     image_shape: tuple[int, int],
@@ -136,26 +158,19 @@ def find_unexplained_tracks(
         One dict per unexplained track with ``id``, ``first_frame``,
         ``last_frame`` and ``reason``.
     """
-    height, width = image_shape
     firsts = table.groupby("id").first()
     lasts = table.groupby("id").last()
-
-    def is_near_edge(row: pd.Series) -> bool:
-        return (
-            row.y < edge_margin
-            or row.x < edge_margin
-            or row.y > height - edge_margin
-            or row.x > width - edge_margin
-        )
 
     unexplained = []
     for track_id in firsts.index:
         first, last = firsts.loc[track_id], lasts.loc[track_id]
+        first_at_edge = is_near_crop_edge(first, image_shape, edge_margin)
+        last_at_edge = is_near_crop_edge(last, image_shape, edge_margin)
         reasons = []
-        if first.t > 0 and track_id not in parents and not is_near_edge(first):
+        if first.t > 0 and track_id not in parents and not first_at_edge:
             reasons.append(f"starts inside at frame {int(first.t)}")
         ends_early = last.t < n_frames - 1
-        if ends_early and track_id not in parents.values() and not is_near_edge(last):
+        if ends_early and track_id not in parents.values() and not last_at_edge:
             reasons.append(f"ends inside at frame {int(last.t)}")
         if reasons:
             unexplained.append(

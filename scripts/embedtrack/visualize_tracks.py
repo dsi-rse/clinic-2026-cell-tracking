@@ -8,15 +8,12 @@ Example (from the repository root):
     PYTHONPATH=src python scripts/embedtrack/visualize_tracks.py \
         --raw <CTC_ROOT>/ctc/Fluo-N2DL-HeLa/02 \
         --res external/EmbedTrack/results/Fluo-N2DL-HeLa/KIT-Loe-GE/train/02_RES \
-        --out ~/viz/hela_02
+        --out <OUTPUT_DIR>
 """
 
 import argparse
 from pathlib import Path
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import tifffile
@@ -53,6 +50,7 @@ def show_raw(ax, raw):
 
 def main():
     """Draw one annotated PNG per frame, a GIF and a trajectories image."""
+    plt.switch_backend("Agg")
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )

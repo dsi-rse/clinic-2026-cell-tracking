@@ -113,3 +113,12 @@ and refuses tracks that are missing in some frames.
 | `error_log.csv` | One row per correction: `type, ids, frame, note` | napari correction |
 | `ctc/01_GT/` | Ground truth in CTC format | `export_ground_truth.py` |
 | `max-distance-sweep/` | One Ultrack run per setting, with scores | `jobs/ultrack_sweep.sh` |
+
+## Code for the max_distance sweep
+
+| File | What it does |
+| --- | --- |
+| [`../../src/cell_tracking/ultrack_sweep.py`](../../src/cell_tracking/ultrack_sweep.py) | `track_labels_with_ultrack`: runs Ultrack on an instance-label stack with given settings |
+| [`../ultrack/sweep_max_distance.py`](../ultrack/sweep_max_distance.py) | Tracks the labels once per `max_distance` value and exports each run in CTC format, plus `sweep_runs.json` |
+| [`../ultrack/summarize_sweep.py`](../ultrack/summarize_sweep.py) | Reads each run's `ctc_metrics.csv` and writes one combined table |
+| [`../../jobs/ultrack_sweep.sh`](../../jobs/ultrack_sweep.sh) | Slurm job: runs the sweep, scores each run with `../ultrack/evaluate_ctc_result.py`, then summarizes |

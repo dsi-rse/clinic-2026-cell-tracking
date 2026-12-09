@@ -9,7 +9,7 @@ Example (from the repository root):
     PYTHONPATH=src python scripts/embedtrack/overlay_movie.py \
         --raw <CTC_ROOT>/ctc/Fluo-N2DL-HeLa/02 \
         --res external/EmbedTrack/results/Fluo-N2DL-HeLa/KIT-Loe-GE/train/02_RES \
-        --out ~/viz/hela_02_movie
+        --out <OUTPUT_DIR>_movie
 """
 
 import argparse
