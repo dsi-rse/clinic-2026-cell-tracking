@@ -1,3 +1,8 @@
+#!/bin/bash
+# Sourced by the KIT-GE (3) job scripts (source jobs/datasets.sh <dataset>);
+# it sets variables and is not meant to be run on its own.
+set -e
+
 # Per-dataset settings for the KIT-GE (3) pipeline.
 
 # Defaults come from the best_settings in models/kit-sch-ge/<dataset>_GT+ST_model.json

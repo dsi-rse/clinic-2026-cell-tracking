@@ -105,18 +105,14 @@ Verify that Cellpose, Napari, Ultrack, and Gurobi work before continuing.
 
 ## 2. Create the fixed crop
 
-Use `scripts/annotation/crop_2d_movie.py`; Fiji is not required. Before running
-it, verify the hard-coded `SOURCE_MOVIE` and `OUTPUT_DIR` at the top of the
-script. `OUTPUT_DIR` must be:
-
-```text
-external/data/cropped_movies_frame0_19/runner_input
-```
-
-Run:
+Use `scripts/annotation/crop_2d_movie.py`; Fiji is not required. Run:
 
 ```bash
-python scripts/annotation/crop_2d_movie.py
+python scripts/annotation/crop_2d_movie.py \
+  --movie external/data/cls_raw/MAX_ch1_z3_10_Loose_colonies_H2B_T_17HRSto24HRS_20minintervals-2-2.tif \
+  --output-dir external/data/cropped_movies_frame0_19/runner_input \
+  --frames 0 20 \
+  --crop 2048 320 1024 1024
 ```
 
 The script refuses to overwrite existing TIFFs. After it finishes, verify that

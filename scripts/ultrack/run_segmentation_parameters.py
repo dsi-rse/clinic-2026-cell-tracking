@@ -147,7 +147,8 @@ def main() -> None:
                 args.config,
                 args.num_workers,
             )
-        except Exception as error:
+        # Record one failed experiment without preventing the remaining runs.
+        except Exception as error:  # noqa: BLE001
             print(f"FAILED {name}: {error}", flush=True)
             failures.append(name)
     summarize(args.output_root)

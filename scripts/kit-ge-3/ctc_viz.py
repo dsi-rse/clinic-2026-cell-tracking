@@ -19,7 +19,7 @@ track), in the cell's color. Each cell has a dot at its current position, and ce
 that just divided get a white ring and a line back to their mother cell
 (--no_markers turns both off; --no_outline removes the cell outlines).
 Needs tracking results (a 0X_RES folder with res_track.txt). Writes the frames as PNGs,
-movie.gif, and movie.mp4 when ffmpeg is available.
+movie.gif, and movie.mp4 when the imageio-ffmpeg package is installed.
 
 Colors are assigned frame by frame from the first frame, so a cell has the same color
 in every step and with any --frames selection.
@@ -35,8 +35,6 @@ Examples:
 import argparse
 import json
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
 import numpy as np
@@ -385,28 +383,35 @@ def movie(a):
         gif, save_all=True, append_images=images[1:], duration=int(1000 / a.fps), loop=0
     )
     print(f"wrote {len(images)} frames to {frames_dir} and {gif}")
-    write_mp4(frames_dir, a.out_dir / "movie.mp4", a.fps)
+    write_mp4(images, a.out_dir / "movie.mp4", a.fps)
     save_colors(assigner, a.out_dir)
 
 
-def write_mp4(frames_dir, mp4, fps):
-    """Encode movieNNNN.png frames to an MP4 with ffmpeg, if it is installed."""
-    ffmpeg = shutil.which("ffmpeg")
-    if ffmpeg is None:
-        try:
-            import imageio_ffmpeg
-
-            ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-        except ImportError:
-            print("ffmpeg not found: skipped movie.mp4 (the GIF and PNGs are written)")
-            return
-    cmd = [
-        ffmpeg, "-y", "-loglevel", "error", "-framerate", str(fps),
-        "-i", str(frames_dir / "movie%04d.png"),
-        "-vf", "pad=ceil(iw/2)*2:ceil(ih/2)*2",  # H.264 needs even width and height
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(mp4),
-    ]  # fmt: skip
-    subprocess.run(cmd, check=True)  # noqa: S603
+def write_mp4(images, mp4, fps):
+    """Encode the movie frames to an H.264 MP4 with imageio-ffmpeg, if installed."""
+    try:
+        import imageio_ffmpeg
+    except ImportError:
+        print("imageio-ffmpeg not installed: skipped movie.mp4 (GIF and PNGs written)")
+        return
+    width, height = images[0].size
+    size = (width + width % 2, height + height % 2)  # H.264 needs even sizes
+    writer = imageio_ffmpeg.write_frames(
+        str(mp4),
+        size,
+        fps=fps,
+        codec="libx264",
+        pix_fmt_out="yuv420p",
+        quality=None,  # ffmpeg's default quality, as before
+        macro_block_size=1,
+        ffmpeg_log_level="error",
+    )
+    writer.send(None)  # start the encoder
+    for image in images:
+        canvas = Image.new("RGB", size)  # black padding on the right and bottom
+        canvas.paste(image.convert("RGB"), (0, 0))
+        writer.send(np.asarray(canvas))
+    writer.close()
     print(f"wrote {mp4}")
 
 

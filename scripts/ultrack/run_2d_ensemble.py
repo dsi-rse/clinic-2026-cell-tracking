@@ -195,9 +195,7 @@ def main() -> None:
         "contour_maximum": float(contours.max()),
         "contour_mean": float(contours.mean()),
     }
-    print(
-        "Combined foreground fraction: " f"{input_summary['foreground_fraction']:.6f}"
-    )
+    print(f"Combined foreground fraction: {input_summary['foreground_fraction']:.6f}")
     print(
         "Combined contour range: "
         f"{input_summary['contour_minimum']:.6f} to "
