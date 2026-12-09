@@ -57,12 +57,17 @@ if tracks; then
     echo "Gurobi"
     if [[ -f "$LICENSE_FILE" ]]; then
         pass "licence file $LICENSE_FILE"
-        if env_exists "$ULTRACK_ENV" &&
-            micromamba run -n "$ULTRACK_ENV" ultrack check_gurobi 2>&1 |
-            grep -q "environment created successfully"; then
+        echo "  ... starting Gurobi with this licence (can take a minute)"
+        status=0
+        gurobi_log=$(timeout 180 micromamba run -n "$ULTRACK_ENV" ultrack check_gurobi 2>&1) ||
+            status=$?
+        if grep -q "environment created successfully" <<<"$gurobi_log"; then
             pass "Gurobi licence accepted (ultrack check_gurobi)"
+        elif [[ "$status" -eq 124 ]]; then
+            fail "Gurobi check gave no answer within 3 minutes" \
+                "check this node can reach Gurobi's licence server; run 'micromamba run -n $ULTRACK_ENV ultrack check_gurobi'"
         else
-            fail "Gurobi did not start with this licence" \
+            fail "Gurobi did not start with this licence: $(tail -n 1 <<<"$gurobi_log")" \
                 "see 'Configure Gurobi' in docs/ultrack/ultrack-setup.md"
         fi
     else
