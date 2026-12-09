@@ -84,6 +84,17 @@ echo "Input and output"
 if [[ -z "$OUT" ]]; then
     fail "OUT is not set" "add OUT=<new run folder> to the command or to .env"
 else
+    # The nearest folder that already exists must be writable, so OUT can be created.
+    parent="$OUT"
+    while [[ ! -e "$parent" && "$parent" != "/" && "$parent" != "." ]]; do
+        parent=$(dirname "$parent")
+    done
+    if [[ -d "$parent" && -w "$parent" ]]; then
+        pass "can write to OUT=$OUT"
+    else
+        fail "cannot create OUT=$OUT: no write permission in $parent" \
+            "check OUT; if it starts with a variable such as \$RUN_ROOT, make sure that variable is set"
+    fi
     track_dir="$OUT/tracking${TRACK_NAME:+-$TRACK_NAME}"
     if segments; then
         if has_files "$OUT/frames/t*.tif" || has_files "$OUT/segmentation/*"; then
