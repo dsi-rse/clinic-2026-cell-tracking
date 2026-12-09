@@ -97,6 +97,43 @@ make test   # unit tests in tests/
 pre-commit run --all-files
 ```
 
+### Docker (tests, checks and CPU steps)
+
+The Docker image runs the code checks, the unit tests and the steps of the
+workflow that need no GPU, on any computer. Segmentation and tracking need a
+GPU and run on the DSI cluster; see
+[Run the tracking pipeline on a new movie](#run-the-tracking-pipeline-on-a-new-movie).
+
+**Prerequisites**
+
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+- Any 2D CTC **training** dataset, which should be downloaded from the
+  [CTC 2D datasets page](https://celltrackingchallenge.net/2d-datasets/),
+  unzipped so that `data/ctc/<dataset>/<sequence>_GT` and `.../<sequence>_ST` exist
+  (team members can copy it from the project's CTC data folder on the cluster).
+  `data/` is ignored by Git.
+
+**Run** (from the repository root)
+
+```bash
+make docker-build    # build the image (once)
+make docker-test     # code checks and unit tests
+make docker-demo     # CPU steps of the workflow on GOWT1 sequence 01
+```
+
+`make docker-demo` works with any 2D CTC training dataset. By default it uses
+`data/ctc/Fluo-N2DH-GOWT1`, sequence `01`. To choose another dataset or sequence, use
+the following format:
+
+```bash
+make docker-demo CTC_DATA=data/ctc/<dataset> SEQ=<sequence>
+```
+
+It measures how far cells move in the reference tracking annotation, scores the CTC
+silver-truth segmentation without tracking (the way Cellpose alone is scored) and
+saves the scores to `output/docker-demo/<dataset>_<sequence>/silver_truth/evaluation/`.
+Expected for GOWT1 sequence 01: DET […], SEG […].
+
 ## Run the tracking pipeline on a new movie
 
 The pipeline segments the nuclei in a 2D+time movie with Cellpose and tracks
