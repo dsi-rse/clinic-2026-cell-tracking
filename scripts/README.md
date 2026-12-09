@@ -366,3 +366,20 @@ Scripts for the KIT-GE (3) pipeline. The Slurm jobs in `jobs/` call them through
   - `overlay`: semi-transparent masks over the raw images;
   - `movie`: tracking movie with trajectory lines (PNG frames, GIF, MP4).
   Example: `python ctc_viz.py movie <dataset>/tracking/02_RES <out> --raw_dir <data>/02 --tail 0 --no_markers`.
+
+## CLS (Gardel Lab) pipeline and settings search
+
+Cellpose + Ultrack on the Gardel Lab movies, hand-corrected ground truth, and the
+search for recommended Ultrack settings. Each script and job is described in
+[`cls/Script-Descriptions.md`](cls/Script-Descriptions.md):
+`cls_2d_pipeline.py`, `open_in_napari.py`, `labels_to_ctc.py`,
+`cell_motion_stats.py`, `make_ultrack_grid.py`, `compare_grid_scores.py`, and the
+jobs `jobs/ultrack_cellpose.sh` and `jobs/ultrack_grid.sh`. Ultrack runs in the
+settings grid use [`ultrack/run_2d_benchmark.py`](ultrack/run_2d_benchmark.py)
+with `--input-label-dir`.
+
+These complement the existing tools: `labels_to_ctc.py`
+also converts results and scores Cellpose alone, which the annotation exporters
+don't, and the settings grid tests combinations of settings across several
+regions, which the single-region sweeps don't. The differences are listed in
+[`cls/Script-Descriptions.md`](cls/Script-Descriptions.md).
