@@ -8,6 +8,7 @@ from cell_tracking.raw_inputs import (
     count_labels_per_frame,
     load_raw_frames,
     require_env_paths,
+    run_paths,
     save_label_frames,
     summarize_ultrack_inputs,
 )
@@ -73,3 +74,16 @@ def test_summarize_ultrack_inputs_handles_3d():
 
     assert summary["foreground fraction"].tolist() == [0.0, 1.0]
     assert summary["contour mean"].tolist() == [1.0, 1.0]
+
+
+def test_run_paths(monkeypatch, tmp_path):
+    """Build the raw, gold and run folders from the environment."""
+    monkeypatch.setenv("CTC_ROOT", str(tmp_path / "data"))
+    monkeypatch.setenv("ULTRACK_RUN_ROOT", str(tmp_path / "runs"))
+    monkeypatch.setenv("KERAS_HOME", str(tmp_path / "keras"))
+    paths = run_paths("Fluo-X", "02", "my-run", extra_env=("KERAS_HOME",))
+
+    assert paths["raw"] == tmp_path / "data" / "ctc" / "Fluo-X" / "02"
+    assert paths["gt_seg"] == tmp_path / "data" / "ctc" / "Fluo-X" / "02_GT" / "SEG"
+    assert paths["run_dir"] == tmp_path / "runs" / "my-run"
+    assert paths["KERAS_HOME"] == tmp_path / "keras"

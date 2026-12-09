@@ -7,11 +7,16 @@ name = "cell-tracking-clinic"
 requires-python = ">=3.12"
 dynamic = ["version"]
 dependencies = [
-  # project packages
+  # Imported by src/cell_tracking. Method-specific packages (Ultrack, Cellpose,
+  # StarDist, PyTorch, EmbedTrack, py-ctcmetrics) are imported only inside the
+  # functions that need them and come from the recipes in environments/.
   "numpy~=2.2",
   "pandas~=2.2",
-  
-  
+  "tifffile>=2024.8.30",
+  "scipy~=1.14",
+  "scikit-image~=0.24",
+  "matplotlib~=3.9",
+  "pillow>=10",
   "submitit~=1.4",
 ]
 
@@ -21,10 +26,6 @@ dev = [
   "pre-commit~=3.5",
   "coverage~=7.3",
   "pytest~=7.4",
-  "tifffile>=2024.8.30",
-  "scipy>=1.14",
-  "scikit-image>=0.24",
-  "matplotlib>=3.9",
   "jupyterlab~=4.0.0",
   "ipykernel~=6.16",
 ]

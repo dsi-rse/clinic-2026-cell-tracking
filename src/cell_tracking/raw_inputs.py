@@ -36,6 +36,36 @@ def require_env_paths(names: list[str]) -> dict[str, Path]:
     return paths
 
 
+def run_paths(
+    dataset: str, sequence: str, run_name: str, extra_env: tuple[str, ...] = ()
+) -> dict[str, Path]:
+    """Build the input and output folders for one notebook run.
+
+    Reads ``CTC_ROOT`` and ``ULTRACK_RUN_ROOT`` (plus any ``extra_env``
+    variables) with :func:`require_env_paths`.
+
+    Args:
+        dataset: CTC dataset name, such as ``Fluo-N2DL-HeLa``.
+        sequence: CTC sequence, such as ``01``.
+        run_name: Name of this run's folder under ``ULTRACK_RUN_ROOT``.
+        extra_env: Other environment variables the notebook needs, such as
+            ``KERAS_HOME``.
+
+    Returns:
+        ``raw`` (raw frames), ``gt_seg`` (gold segmentation) and ``run_dir``
+        (this run's output folder), plus one entry per ``extra_env`` name.
+    """
+    env = require_env_paths(["CTC_ROOT", "ULTRACK_RUN_ROOT", *extra_env])
+    dataset_root = env["CTC_ROOT"] / "ctc" / dataset
+    paths = {
+        "raw": dataset_root / sequence,
+        "gt_seg": dataset_root / f"{sequence}_GT" / "SEG",
+        "run_dir": env["ULTRACK_RUN_ROOT"] / run_name,
+    }
+    paths.update({name: env[name] for name in extra_env})
+    return paths
+
+
 def load_raw_frames(
     raw_dir: Path,
     frame_start: int = 0,
