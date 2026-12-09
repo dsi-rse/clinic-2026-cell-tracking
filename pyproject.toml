@@ -24,6 +24,7 @@ dev = [
   "tifffile>=2024.8.30",
   "scipy>=1.14",
   "scikit-image>=0.24",
+  "matplotlib>=3.9",
   "jupyterlab~=4.0.0",
   "ipykernel~=6.16",
 ]
