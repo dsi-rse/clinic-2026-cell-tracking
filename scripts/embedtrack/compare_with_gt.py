@@ -7,9 +7,9 @@ that has ground truth.
 
 Example (from the repository root):
     PYTHONPATH=src python scripts/embedtrack/compare_with_gt.py \
-        --raw /net/spaces/clinic/CLS/DSC_CTC/ctc/Fluo-N2DL-HeLa/02 \
+        --raw <CTC_ROOT>/ctc/Fluo-N2DL-HeLa/02 \
         --res external/EmbedTrack/results/Fluo-N2DL-HeLa/KIT-Loe-GE/train/02_RES \
-        --gt /net/spaces/clinic/CLS/DSC_CTC/ctc/Fluo-N2DL-HeLa/02_GT/SEG \
+        --gt <CTC_ROOT>/ctc/Fluo-N2DL-HeLa/02_GT/SEG \
         --out ~/viz/hela_02_vs_gt --only-gt-frames
 """
 

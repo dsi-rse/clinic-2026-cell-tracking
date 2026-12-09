@@ -47,7 +47,7 @@ live outside the two repositories.
 Layout on the cluster:
 
 ```text
-/net/scratch/evt-kit-ge/clinic-2026-cell-tracking/
+<clinic-repo>/
 ├── external/
 │   ├── KIT-GE-3-Cell-Segmentation-for-CTC/   # segmentation repo (+ its conda env in ./env)
 │   └── KIT-GE-3-Cell-Tracking-for-CTC/       # tracking repo
@@ -67,7 +67,7 @@ The repository's `requirements.yml` lists Python 3.8, PyTorch 1.7.0 with CUDA
 path inside the repo, so it has no name and is activated by its path:
 
 ```bash
-conda activate /net/spaces/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Segmentation-for-CTC/env
+conda activate <clinic-repo>/external/KIT-GE-3-Cell-Segmentation-for-CTC/env
 ```
 
 | Item | Value |
@@ -100,7 +100,7 @@ python -c "import tifffile, numpy as np; tifffile.imsave('/tmp/t.tif', np.zeros(
 conda create -y --name tracking_env python=3.8
 conda activate tracking_env
 conda install -y -c conda-forge "imagecodecs=2021.1.11"
-pip install -e /net/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Tracking-for-CTC
+pip install -e <clinic-repo>/external/KIT-GE-3-Cell-Tracking-for-CTC
 pip install "gurobipy>=10,<12"
 pip install "numpy==1.23.5"
 ```
@@ -151,7 +151,7 @@ relative to the current directory.
 copied there:
 
 ```bash
-cd /net/spaces/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Segmentation-for-CTC
+cd <clinic-repo>/external/KIT-GE-3-Cell-Segmentation-for-CTC
 cp "models/kit-sch-ge/Fluo-N2DL-HeLa_GT+ST_model.pth"  models/all/
 cp "models/kit-sch-ge/Fluo-N2DL-HeLa_GT+ST_model.json" models/all/
 chmod +x evaluation_software/Linux/*
@@ -171,7 +171,7 @@ upstream instructions are listed here.
 ## 4. The two jobs
 
 Both jobs are Slurm batch scripts in
-`/net/scratch/evt-kit-ge/clinic-2026-cell-tracking/jobs/`. Submit them from that
+`<clinic-repo>/jobs/`. Submit them from that
 folder, because `sbatch seg.sh` only looks in the current directory and the
 `.out` logs are written there.
 
@@ -190,8 +190,8 @@ folder, because `sbatch seg.sh` only looks in the current directory and the
 set -e                           # must come AFTER all #SBATCH lines
 
 eval "$(conda shell.bash hook)"
-conda activate /net/spaces/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Segmentation-for-CTC/env
-python -u /net/scratch/evt-kit-ge/clinic-2026-cell-tracking/jobs/segment_only.py
+conda activate <clinic-repo>/external/KIT-GE-3-Cell-Segmentation-for-CTC/env
+python -u <clinic-repo>/jobs/segment_only.py
 ```
 
 - `eval "$(conda shell.bash hook)"` makes `conda activate` work in a
@@ -209,12 +209,18 @@ python -u /net/scratch/evt-kit-ge/clinic-2026-cell-tracking/jobs/segment_only.py
 import sys, torch
 from pathlib import Path
 
-REPO = Path("/net/spaces/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Segmentation-for-CTC")
+# Clone location relative to the clinic repository root (see section 1).
+REPO = Path("external/KIT-GE-3-Cell-Segmentation-for-CTC")
 sys.path.insert(0, str(REPO))
-from eval import EvalArgs                                  # reuse the repo's settings class
+from eval import EvalArgs  # reuse the repo's settings class
 from segmentation.inference.inference import inference_2d_ctc
 
-ct, model_name, th_seed, th_cell = "Fluo-N2DL-HeLa", "Fluo-N2DL-HeLa_GT+ST_model", 0.35, 0.07
+ct, model_name, th_seed, th_cell = (
+    "Fluo-N2DL-HeLa",
+    "Fluo-N2DL-HeLa_GT+ST_model",
+    0.35,
+    0.07,
+)
 model = REPO / "models" / "all" / f"{model_name}.pth"
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 print("Device:", device, flush=True)
@@ -222,15 +228,33 @@ print("Device:", device, flush=True)
 for subset in ["01", "02"]:
     res = REPO / "training_data" / ct / f"{subset}_RES_{model_name}_{th_seed}_{th_cell}"
     res.mkdir(exist_ok=True)
-    if len(list(res.glob("mask*.tif"))) == len(list((REPO / "training_data" / ct / subset).glob("t*.tif"))):
+    if len(list(res.glob("mask*.tif"))) == len(
+        list((REPO / "training_data" / ct / subset).glob("t*.tif"))
+    ):
         print(f"{subset}: already segmented, skipping", flush=True)
         continue
-    args = EvalArgs(th_cell=th_cell, th_seed=th_seed, n_splitting=40, apply_clahe=False, scale=1,
-                    cell_type=ct, save_raw_pred=False, artifact_correction=False,
-                    apply_merging=False, fuse_z_seeds=False)
+    args = EvalArgs(
+        th_cell=th_cell,
+        th_seed=th_seed,
+        n_splitting=40,
+        apply_clahe=False,
+        scale=1,
+        cell_type=ct,
+        save_raw_pred=False,
+        artifact_correction=False,
+        apply_merging=False,
+        fuse_z_seeds=False,
+    )
     print(f"Segmenting {ct} {subset} -> {res}", flush=True)
-    inference_2d_ctc(model=model, data_path=REPO / "training_data" / ct / subset, result_path=res,
-                     device=device, batchsize=16, args=args, num_gpus=1)
+    inference_2d_ctc(
+        model=model,
+        data_path=REPO / "training_data" / ct / subset,
+        result_path=res,
+        device=device,
+        batchsize=16,
+        args=args,
+        num_gpus=1,
+    )
 print("Done", flush=True)
 ```
 
@@ -249,8 +273,8 @@ tracking job reads them unchanged.
 #SBATCH --time=02:00:00          # must fit the partition's MaxTime
 #SBATCH --output=%x_%j.out
 set -e                           # must come AFTER all #SBATCH lines
-EXT=/net/scratch/evt-kit-ge/clinic-2026-cell-tracking/external
-PROJ=/net/scratch/evt-kit-ge/clinic-2026-cell-tracking
+EXT=<clinic-repo>/external
+PROJ=<clinic-repo>
 
 eval "$(conda shell.bash hook)"
 conda activate tracking_env
@@ -277,7 +301,7 @@ segmentation masks.
 ### Submitting and monitoring
 
 ```bash
-cd /net/scratch/evt-kit-ge/clinic-2026-cell-tracking/jobs
+cd <clinic-repo>/jobs
 SEGJOB=$(sbatch --parsable seg.sh) && echo $SEGJOB
 sbatch --dependency=afterok:$SEGJOB track.sh   # tracking starts only if segmentation succeeds
 
@@ -374,9 +398,9 @@ Install the evaluator into the segmentation environment (Python 3.10, the
 version its authors tested):
 
 ```bash
-conda activate /net/spaces/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Segmentation-for-CTC/env
+conda activate <clinic-repo>/external/KIT-GE-3-Cell-Segmentation-for-CTC/env
 pip install py-ctcmetrics
-D=/net/spaces/scratch/evt-kit-ge/clinic-2026-cell-tracking/external/KIT-GE-3-Cell-Segmentation-for-CTC/training_data/Fluo-N2DL-HeLa
+D=<clinic-repo>/external/KIT-GE-3-Cell-Segmentation-for-CTC/training_data/Fluo-N2DL-HeLa
 TAG=Fluo-N2DL-HeLa_GT+ST_model_0.35_0.07
 ```
 

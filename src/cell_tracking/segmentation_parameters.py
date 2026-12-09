@@ -10,11 +10,11 @@ import hashlib
 import inspect
 import json
 import re
-import subprocess
-import sys
 import time
 from importlib.metadata import version
 from pathlib import Path
+
+from cell_tracking.ctc_evaluation import evaluate_and_report
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -307,28 +307,13 @@ def run_stage(
             tracking = json.loads((directory / "track.json").read_text())
             if tracking["status"] != "complete":
                 raise ValueError("Tracking has not completed.")
-            script = (
-                Path(__file__).resolve().parents[2]
-                / "scripts/ultrack/evaluate_ctc_result.py"
-            )
-            subprocess.run(  # noqa: S603 -- fixed local script; no shell invocation
-                [
-                    sys.executable,
-                    str(script),
-                    "--ground-truth-dir",
-                    experiment["ground_truth_dir"],
-                    "--result-dir",
-                    tracking["result_dir"],
-                    "--dataset",
-                    experiment["dataset"],
-                    "--method",
-                    experiment["id"],
-                    "--num-workers",
-                    str(workers),
-                    "--output-dir",
-                    str(directory / "evaluation"),
-                ],
-                check=True,
+            evaluate_and_report(
+                Path(experiment["ground_truth_dir"]),
+                Path(tracking["result_dir"]),
+                output_dir=directory / "evaluation",
+                dataset=experiment["dataset"],
+                method=experiment["id"],
+                num_workers=workers,
             )
         record["status"] = "complete"
     except Exception as error:

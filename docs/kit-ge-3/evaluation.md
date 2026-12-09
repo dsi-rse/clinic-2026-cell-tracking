@@ -104,7 +104,7 @@ in the wrong places match nothing and are counted as both missed and extra.
   `res_track.txt`, it crashes with
   `TypeError: object of type 'NoneType' has no len()`.
 
-The helper, `jobs/seg_to_tracks.py`, writes a copy of the masks in which
+The helper, `scripts/kit-ge-3/seg_to_tracks.py`, writes a copy of the masks in which
 every cell in every frame gets a unique ID. It also writes a `res_track.txt` with the same
 format as the tracking list generating after tracking, that lists every
 cell as a one-frame track with no parent, for example `1 0 0 0`, `2 0 0 0`, …,
@@ -125,7 +125,7 @@ TAG=Fluo-N2DL-HeLa_GT+ST_model_0.35_0.07
 OUT=<PROJECT_DIR>/seg_eval/Fluo-N2DL-HeLa
 
 for SEQ in 01 02; do
-  python <PROJECT_DIR>/jobs/seg_to_tracks.py $D/${SEQ}_RES_$TAG $OUT/${SEQ}_RES
+  python <PROJECT_DIR>/scripts/kit-ge-3/seg_to_tracks.py $D/${SEQ}_RES_$TAG $OUT/${SEQ}_RES
   ctc_evaluate --gt $D/${SEQ}_GT --res $OUT/${SEQ}_RES --det --seg \
       --csv-file <PROJECT_DIR>/seg_eval/Fluo-N2DL-HeLa_${SEQ}_SEG_DET.csv
 done

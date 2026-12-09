@@ -65,7 +65,7 @@ The upper colony scored highest at both window sizes. The densest colony, picked
 
 The shifted-left window scores marginally higher but leaves out one confirmed division (E142), so the chosen window keeps all four.
 
-![Cell Regions Overview](images/overview_v2.png)
+![Cell Regions Overview](images/region-selection-overview.png)
 
 &#91;image: Field at frame 10 with candidate crops and divisions marked\]
 
@@ -120,6 +120,6 @@ All outputs are in `CLS Data/crop_analysis/`:
 | `division_events.csv` | All 318 candidates: mother and daughter positions and frames, persistence, automated flags, review label, distance to crop edges |
 | `divisions_v2/` | One montage per candidate (two frames before the event to three after). Use the CSV's label column; file names show the automated label only |
 | `recommended_crop_divisions.png` | Montages of the 7 divisions inside the chosen crop |
-| `overview_v2.png` | Frame 10 with candidate crops and confirmed and plausible divisions marked |
+| `region-selection-overview.png` | Frame 10 with candidate crops and confirmed and plausible divisions marked |
 | `review_sheets/` | The montage sheets reviewed by eye |
 | `superseded/` | First-pass outputs from the brightness-based detector; do not use |
