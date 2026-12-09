@@ -113,10 +113,10 @@ GPU and run on the DSI cluster; see
   [CTC 2D datasets page](https://celltrackingchallenge.net/2d-datasets/),
   unzipped so that `data/ctc/<dataset>/<sequence>_GT` and `.../<sequence>_ST` exist
   (team members can copy it from the project's CTC data folder on the cluster).
-  The demo uses Fluo-N2DH-GOWT1 by default; any other 2D training dataset 
+  The demo uses Fluo-N2DH-GOWT1 by default; any other 2D training dataset
   works with `CTC_DATA=` (see below). `data/` is ignored by Git.
 
-**Get the data** (from the repository root). Download a 2D training dataset, unzip it, 
+**Get the data** (from the repository root). Download a 2D training dataset, unzip it,
 and place its folder in `data/ctc`, for example:
 
 ```bash
