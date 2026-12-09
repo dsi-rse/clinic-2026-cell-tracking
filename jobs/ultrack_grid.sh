@@ -65,8 +65,9 @@ eval "$("$MAMBA_EXE" shell hook -s bash)"
 # run_2d_benchmark.py imports helpers from src/cell_tracking
 export PYTHONPATH="$REPO_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 
-# Run the configuration on every region. A failure in one region is reported
-# and the loop moves on to the next region.
+# Run the configuration on every region. A failure in one region is recorded and
+# the loop moves on to the next region; the job then ends with an error (below).
+FAILURES=""
 while read -r REGION FRAMES LABELS GT; do
   case "$REGION" in ""|\#*) continue ;; esac
   OUT=$GRID_DIR/$CONFIG_ID/$REGION
@@ -77,6 +78,7 @@ while read -r REGION FRAMES LABELS GT; do
       --output-dir "$OUT" --sequence 01 --method cellpose --solver "$SOLVER" \
       $OPTIONS < /dev/null; then
     echo "FAILED: Ultrack, $CONFIG_ID on $REGION" >&2
+    FAILURES="$FAILURES $REGION(Ultrack)"
     continue
   fi
 
@@ -97,8 +99,14 @@ while read -r REGION FRAMES LABELS GT; do
     if ! ctc_evaluate --gt "$GT" --res "$OUT/01_RES" -n 8 \
         --csv-file "$OUT/scores.csv" < /dev/null | tee "$OUT/scores.txt"; then
       echo "FAILED: ctc_evaluate, $CONFIG_ID on $REGION" >&2
+      FAILURES="$FAILURES $REGION(ctc_evaluate)"
     fi
   fi
 done < "$GRID_DIR/regions.txt"
 
+# End with an error if any region failed, so Slurm marks the job FAILED
+if [ -n "$FAILURES" ]; then
+  echo "Configuration $CONFIG_ID failed on:$FAILURES" >&2
+  exit 1
+fi
 echo "Done: $CONFIG_ID"
