@@ -6,33 +6,32 @@
 #SBATCH --time=03:00:00
 #SBATCH --output=%x_%A_%a.out
 #
-# Run Ultrack with every combination of settings in <grid_dir>/configs.txt
-# (made by scripts/cls/make_ultrack_grid.py) on every region in <regions.txt>,
-# and score each run with ctc_evaluate. Each array task runs ONE configuration
-# on ALL regions, so every region gets exactly the same settings.
+# Run every Ultrack configuration of a grid (made by scripts/cls/make_ultrack_grid.py)
+# on every region of that grid, with scripts/ultrack/run_2d_benchmark.py, and score
+# each run with ctc_evaluate. Each array task runs ONE configuration on ALL regions,
+# so every region gets exactly the same settings.
 #
 # Usage (submit from the repository root, in a shell where `micromamba activate` works):
-#   sbatch --array=0-<N-1>%10 jobs/ultrack_grid.sh <grid_dir> <regions.txt>
-#   (make_ultrack_grid.py prints the right --array value)
+#   sbatch --array=0-<N-1>%10 jobs/ultrack_grid.sh <grid_dir>
 #
-# <regions.txt>: one region per line, three columns separated by spaces:
-#   <region name> <cellpose_labels.tif> <gt_dir or none>
-#   Lines starting with # are ignored.
+# Output: <grid_dir>/<config_id>/<region>/ with 01_RES, run_report.json and scores.csv
 #
-# Output: <grid_dir>/<config_id>/<region>/ with tracks, ctc/01_RES and scores.csv
-#
-# Optional variables: ULTRACK_ENV, EVAL_ENV, REPO_ROOT (same as ultrack_cellpose.sh).
+# Optional variables (set them before sbatch, e.g. SOLVER=GUROBI sbatch ...):
+#   SOLVER - Ultrack solver, CBC or GUROBI (default: CBC)
+#   ULTRACK_ENV - environment with Ultrack + Cellpose (default: cell-tracking-ultrack-cellpose)
+#   EVAL_ENV - environment with ctc_evaluate (default: cell-tracking-ctc-evaluation)
+#   REPO_ROOT - repository folder (default: the folder you submitted from)
 set -e
 set -o pipefail
 
-USAGE="usage: sbatch --array=0-<N-1>%10 jobs/ultrack_grid.sh <grid_dir> <regions.txt>"
+USAGE="usage: sbatch --array=0-<N-1>%10 jobs/ultrack_grid.sh <grid_dir>"
 GRID_DIR=${1:?$USAGE}
-REGIONS=${2:?$USAGE}
 
+SOLVER=${SOLVER:-CBC}
 ULTRACK_ENV=${ULTRACK_ENV:-cell-tracking-ultrack-cellpose}
 EVAL_ENV=${EVAL_ENV:-cell-tracking-ctc-evaluation}
 REPO_ROOT=${REPO_ROOT:-$SLURM_SUBMIT_DIR}
-SCRIPT=$REPO_ROOT/scripts/cls/ultrack_from_labels.py
+SCRIPT=$REPO_ROOT/scripts/ultrack/run_2d_benchmark.py
 
 # Stop early, with a clear message, if something is missing
 if [ -z "$SLURM_ARRAY_TASK_ID" ]; then
@@ -43,8 +42,8 @@ if [ ! -f "$SCRIPT" ]; then
   echo "Not found: $SCRIPT. Submit from the repository root or set REPO_ROOT." >&2
   exit 1
 fi
-if [ ! -f "$GRID_DIR/configs.txt" ] || [ ! -f "$REGIONS" ]; then
-  echo "Need $GRID_DIR/configs.txt (run make_ultrack_grid.py) and $REGIONS." >&2
+if [ ! -f "$GRID_DIR/configs.txt" ] || [ ! -f "$GRID_DIR/regions.txt" ]; then
+  echo "Need $GRID_DIR/configs.txt and regions.txt (run make_ultrack_grid.py)." >&2
   exit 1
 fi
 if [ -z "$MAMBA_EXE" ]; then
@@ -63,37 +62,43 @@ echo "Configuration $CONFIG_ID: $OPTIONS"
 
 # Load micromamba (sbatch passes MAMBA_EXE and MAMBA_ROOT_PREFIX on from your shell)
 eval "$("$MAMBA_EXE" shell hook -s bash)"
+# run_2d_benchmark.py imports helpers from src/cell_tracking
+export PYTHONPATH="$REPO_ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 
 # Run the configuration on every region. A failure in one region is reported
 # and the loop moves on to the next region.
-while read -r REGION LABELS GT; do
+while read -r REGION FRAMES LABELS GT; do
   case "$REGION" in ""|\#*) continue ;; esac
   OUT=$GRID_DIR/$CONFIG_ID/$REGION
-  mkdir -p "$OUT"
+  echo "== $CONFIG_ID on $REGION"
+
+  micromamba activate "$ULTRACK_ENV"
+  if ! python -u "$SCRIPT" --input-dir "$FRAMES" --input-label-dir "$LABELS" \
+      --output-dir "$OUT" --sequence 01 --method cellpose --solver "$SOLVER" \
+      $OPTIONS < /dev/null; then
+    echo "FAILED: Ultrack, $CONFIG_ID on $REGION" >&2
+    continue
+  fi
+
+  # Written after the run, because run_2d_benchmark.py needs an empty output folder
   {
     echo "job:          ${SLURM_ARRAY_JOB_ID}_${SLURM_ARRAY_TASK_ID} on $(hostname)"
     echo "date:         $(date)"
     echo "git commit:   $(git -C "$REPO_ROOT" rev-parse --short HEAD 2>/dev/null)"
     echo "config:       $CONFIG_ID"
-    echo "options:      $OPTIONS"
+    echo "options:      $OPTIONS --solver $SOLVER"
+    echo "frames:       $FRAMES"
     echo "labels:       $LABELS"
     echo "ground truth: $GT"
   } > "$OUT/job_info.txt"
 
-  echo "== $CONFIG_ID on $REGION"
-  micromamba activate "$ULTRACK_ENV"
-  if ! python -u "$SCRIPT" "$LABELS" "$OUT" $OPTIONS < /dev/null; then
-    echo "FAILED: Ultrack, $CONFIG_ID on $REGION" >&2
-    continue
-  fi
-
   if [ "$GT" != "none" ]; then
     micromamba activate "$EVAL_ENV"
-    if ! ctc_evaluate --gt "$GT" --res "$OUT/ctc/01_RES" -n 8 \
+    if ! ctc_evaluate --gt "$GT" --res "$OUT/01_RES" -n 8 \
         --csv-file "$OUT/scores.csv" < /dev/null | tee "$OUT/scores.txt"; then
       echo "FAILED: ctc_evaluate, $CONFIG_ID on $REGION" >&2
     fi
   fi
-done < "$REGIONS"
+done < "$GRID_DIR/regions.txt"
 
 echo "Done: $CONFIG_ID"

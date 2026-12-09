@@ -345,7 +345,13 @@ Cellpose + Ultrack on the Gardel Lab movies, hand-corrected ground truth, and th
 search for recommended Ultrack settings. Each script and job is described in
 [`cls/Script-Descriptions.md`](cls/Script-Descriptions.md):
 `cls_2d_pipeline.py`, `open_in_napari.py`, `labels_to_ctc.py`,
-`cell_motion_stats.py`, `ultrack_from_labels.py`, `collect_sweep_scores.py`,
-`make_ultrack_grid.py`, `compare_grid_scores.py`, and the jobs
-`jobs/ultrack_cellpose.sh`, `jobs/ultrack_one_at_a_time_sweep.sh` and
-`jobs/ultrack_grid.sh`.
+`cell_motion_stats.py`, `make_ultrack_grid.py`, `compare_grid_scores.py`, and the
+jobs `jobs/ultrack_cellpose.sh` and `jobs/ultrack_grid.sh`. Ultrack runs in the
+settings grid use [`ultrack/run_2d_benchmark.py`](ultrack/run_2d_benchmark.py)
+with `--input-label-dir`.
+
+These complement the existing tools: `labels_to_ctc.py`
+also converts results and scores Cellpose alone, which the annotation exporters
+don't, and the settings grid tests combinations of settings across several
+regions, which the single-region sweeps don't. The differences are listed in
+[`cls/Script-Descriptions.md`](cls/Script-Descriptions.md).
